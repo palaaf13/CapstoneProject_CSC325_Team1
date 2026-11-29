@@ -67,7 +67,7 @@
       <div class="info-card"><div class="card-icon" aria-hidden="true">▦</div><div><span class="card-label">DATE</span><strong id="dateValue">Loading…</strong></div></div>
       <div class="info-card"><div class="card-icon" aria-hidden="true">▦</div><div><span class="card-label">DAY</span><strong id="dayValue">Loading…</strong></div></div>
       <div class="info-card"><div class="card-icon" aria-hidden="true">◷</div><div><span class="card-label">TIME <em class="live-pill">LIVE</em></span><strong id="timeValue">Loading…</strong></div></div>
-      <div class="info-card weather-card"><div class="weather-glyph" id="weatherIcon" aria-hidden="true">☁</div><div><span class="card-label">FARMINGDALE WEATHER <em class="live-pill" id="weatherLive" hidden>LIVE</em></span><strong id="weatherValue">Checking conditions…</strong><small id="weatherNote">Using Open-Meteo</small><small id="weatherRain" class="rain-outlook" hidden></small><button class="weather-retry" id="weatherRetry" type="button" hidden>Retry forecast</button><a class="weather-external" id="weatherExternal" href="https://forecast.weather.gov/MapClick.php?lat=40.7524&amp;lon=-73.4280" target="_blank" rel="noopener noreferrer" hidden>Official forecast</a></div></div>
+      <div class="info-card weather-card"><div class="weather-glyph" id="weatherIcon" aria-hidden="true">☁</div><div><span class="card-label">FARMINGDALE WEATHER <em class="live-pill" id="weatherLive" hidden>LIVE</em></span><strong id="weatherValue">Checking conditions…</strong><small id="weatherNote">Using Open-Meteo</small><small id="weatherRain" class="rain-outlook" hidden></small><button class="weather-retry" id="weatherRetry" type="button" hidden>Retry forecast</button><a class="weather-external" id="weatherExternal" href="https://forecast.weather.gov/MapClick.php?lat=40.7524&amp;lon=-73.4280" target="_blank" rel="noopener" hidden>Official forecast</a></div></div>
     </section>
 
     <section id="plan" class="section-block">
@@ -130,7 +130,7 @@
     <option>Fred R. Harrison Service Complex</option>
   </optgroup>
 </select>
-<p id="buildingDirectoryHint" class="building-directory-hint" style="font-size:12px;line-height:1.5;color:#b4d7c3;margin:10px 0 18px">FSC building directory based on published campus maps. Some specialty sites are off the main campus. <a href="https://tour.farmingdale.edu/" target="_blank" rel="noopener noreferrer" style="color:#7bffc1;text-decoration:underline">Verify location on the current official FSC campus map</a>. Selecting a building does not imply live parking availability.</p>
+<p id="buildingDirectoryHint" class="building-directory-hint" style="font-size:12px;line-height:1.5;color:#b4d7c3;margin:10px 0 18px">FSC building directory based on published campus maps. Some specialty sites are off the main campus. <a href="https://tour.farmingdale.edu/" target="_blank" rel="noopener" style="color:#7bffc1;text-decoration:underline">Verify location on the current official FSC campus map</a>. Selecting a building does not imply live parking availability.</p>
           <label for="classTime">Class starts at</label><input id="classTime" type="time" value="09:00">
           <div class="planner-buttons"><button id="saveDefault" class="small-primary" type="button">Save my default</button><a class="small-secondary" href="#map">View campus lots</a></div>
           <p id="saveStatus" class="status-line" role="status">Default preferences are stored in this browser only.</p>
@@ -144,12 +144,12 @@
     </section>
 
     <section id="map" class="section-block map-section">
-      <div class="section-head"><div><span class="eyebrow">02 / CAMPUS PARKING</span><h2>See the campus. <span class="green">Choose your lot.</span></h2><p>An interactive, game-like 3D view using actual mapped buildings and real FSC parking-lot references. No invented space counts.</p></div><a href="https://map.farmingdale.edu/" class="section-source" target="_blank" rel="noopener noreferrer">Official FSC map</a></div>
+      <div class="section-head"><div><span class="eyebrow">02 / CAMPUS PARKING</span><h2>See the campus. <span class="green">Choose your lot.</span></h2><p>An interactive, game-like 3D view using actual mapped buildings and real FSC parking-lot references. No invented space counts.</p></div><a href="https://map.farmingdale.edu/" class="section-source" target="_blank" rel="noopener">Official FSC map</a></div>
       <div class="map-layout">
         <div class="panel map-panel">
           <div class="map-toolbar"><span><span class="glow-dot"></span> FARMINGDALE STATE COLLEGE · 3D CAMPUS</span><span>REAL MAP GEOMETRY · 3D VIEW</span></div>
           <div class="game-map-wrap">
-            <div id="campusGameMap" class="game-map-canvas" role="application" aria-label="Interactive 3D campus map with genuine OpenStreetMap buildings and official campus-plan building references"></div><div id="mapSourceFrameWrap" class="map-source-frame-wrap" hidden><iframe id="mapSourceFrame" title="Actual OpenStreetMap campus roads and buildings" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="https://www.openstreetmap.org/export/embed.html?bbox=-73.438%2C40.745%2C-73.419%2C40.761&amp;layer=mapnik" allowfullscreen></iframe><a href="https://www.openstreetmap.org/#map=16/40.7527/-73.4283" target="_blank" rel="noopener noreferrer">Open the real map in a new tab</a></div>
+            <div id="campusGameMap" class="game-map-canvas" role="application" aria-label="Interactive 3D campus map with genuine OpenStreetMap buildings and official campus-plan building references"></div><div id="mapSourceFrameWrap" class="map-source-frame-wrap" hidden><iframe id="mapSourceFrame" title="Actual OpenStreetMap campus roads and buildings" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="https://www.openstreetmap.org/export/embed.html?bbox=-73.438%2C40.745%2C-73.419%2C40.761&amp;layer=mapnik" allowfullscreen></iframe><a href="https://www.openstreetmap.org/#map=16/40.7527/-73.4283" target="_blank" rel="noopener">Open the real map in a new tab</a></div>
             <div class="map-game-caption"><span class="caption-pulse"></span> FSC / CAMPUS EXPLORER <small>3D buildings from mapped footprints</small></div>
             <div class="map-game-controls" aria-label="Map view controls">
               <button id="map3d" type="button" class="is-on" aria-pressed="true">3D</button>
@@ -160,8 +160,8 @@
           </div>
           <div id="mapFallback" class="map-fallback visible" aria-live="polite">
             <div class="fallback-mark" aria-hidden="true">P</div><strong>Loading the 3D campus…</strong><p id="mapFallbackText">MapLibre is connecting to real OpenStreetMap building footprints. No fictional buildings or parking spaces are shown.</p>
-            <div class="fallback-link-row"><a href="https://map.farmingdale.edu/" target="_blank" rel="noopener noreferrer">Official FSC map</a><a href="https://www.openstreetmap.org/#map=16/40.7527/-73.4283" target="_blank" rel="noopener noreferrer">Open street map</a></div>
-            <a href="https://www.farmingdale.edu/capital-projects-and-construction/pdfs/2025aprilcampusmapduringconstruction.pdf" target="_blank" rel="noopener noreferrer" class="fallback-quiet">Check official lot numbers</a>
+            <div class="fallback-link-row"><a href="https://map.farmingdale.edu/" target="_blank" rel="noopener">Official FSC map</a><a href="https://www.openstreetmap.org/#map=16/40.7527/-73.4283" target="_blank" rel="noopener">Open street map</a></div>
+            <a href="https://www.farmingdale.edu/capital-projects-and-construction/pdfs/2025aprilcampusmapduringconstruction.pdf" target="_blank" rel="noopener" class="fallback-quiet">Check official lot numbers</a>
           </div>
           <div class="map-bottom">Actual map geometry © OpenStreetMap contributors · 3D visualized using MapLibre & OpenFreeMap. Lot pins are approximate source-backed references, <b>not live vacant spaces.</b></div>
         </div>
@@ -187,6 +187,16 @@
       <div class="insights-grid">
         <div class="panel chart-panel"><div class="chart-top"><div><h3>Reports by arrival hour</h3><small id="chartSub">No reports yet</small></div><select id="chartLot" aria-label="Select a lot for the chart"></select></div><div id="chartArea" class="chart-area" role="img" aria-label="Hourly parking difficulty reports"></div><div class="chart-axis"><span>6 AM</span><span>Noon</span><span>6 PM</span><span>9 PM</span></div><p class="chart-note">Shows only your actual recorded or imported parking observations. This is <strong>not</strong> an official FSC occupancy measurement.</p><div class="records-toolbar"><label class="records-import" for="importReports">Import historical reports (.csv)</label><input id="importReports" type="file" accept=".csv,text/csv" aria-label="Import CSV parking reports"><button id="exportReports" type="button" class="records-export">Export my reports</button></div><p class="records-import-status" id="importStatus" role="status">CSV columns: <code>timestamp,lot,difficulty,arrival_hour</code> (hour optional; 1 easy–4 full)</p></div>
         <form id="reportForm" class="panel report-panel"><span class="eyebrow">CONTRIBUTE TO THE REPORT</span><h3>How was parking?</h3><p>After parking safely, report what you experienced.</p><label for="reportLot">Parking lot</label><select id="reportLot"></select><label for="reportDifficulty">How easy was it?</label><select id="reportDifficulty"><option value="1">Easy to find a spot</option><option value="2">Some searching</option><option value="3">Very busy</option><option value="4">Could not find a space</option></select><button class="small-primary full-width" type="submit">Record my observation</button><p id="reportStatus" class="status-line" role="status"></p><button id="clearReports" type="button" class="text-button">Clear my locally saved reports</button></form>
+      </div>
+    </section>
+    <section id="parking-rules" class="section-block" aria-labelledby="parking-rules-heading">
+      <div class="panel" style="padding:24px">
+        <span class="eyebrow">OFFICIAL FSC PARKING GUIDE</span>
+        <h2 id="parking-rules-heading">Permits, rules, and citations</h2>
+        <p style="margin:12px 0">White lines mark student parking spaces. Parking along curbs or roadways is not allowed. Overnight parking (midnight to 6 a.m.) is restricted to residence-hall students.</p>
+        <p style="margin:12px 0">Most parking violations carry a $35 fine; accessible-space violations carry a $150 fine. Students have 5 business days to pay or appeal a citation.</p>
+        <p style="margin:12px 0">Apply for your permit or pay a ticket through <a href="https://farmingdale.t2hosted.com/Account/Portal" target="_blank" rel="noopener"><u>FSC's parking portal</u></a>. Read the <a href="https://www.farmingdale.edu/university-police/parking-and-traffic.shtml" target="_blank" rel="noopener"><u>official parking and traffic rules</u></a> and <a href="https://www.farmingdale.edu/university-police/parking-appeals.shtml" target="_blank" rel="noopener"><u>ticket appeal instructions</u></a>. The official FSC pages take precedence if rules change.</p>
+        <p class="section-label">Information last checked {{ checked|date:"M j, Y" }} against official FSC guidance.</p>
       </div>
     </section>
   </main>
