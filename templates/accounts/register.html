@@ -1,0 +1,32 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Create account · RamHub{% endblock %}
+
+{% block panel %}
+  <h1 id="auth-title">Create your<br><span>account<span class="rh-punct">.</span></span></h1>
+  <p class="rh-tagline">Join your campus community.</p>
+
+  <form method="post" class="rh-fields">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="rh-alert" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% for field in form %}
+      {% include "accounts/partials/auth_field.html" with field=field %}
+    {% endfor %}
+
+    <p class="rh-hint">
+      Use a new RamHub password, not the password for your email account. You’ll confirm your
+      email address before you can sign in.
+    </p>
+    <button type="submit" class="rh-sign-in">Create Account</button>
+  </form>
+
+  <p class="rh-account-prompt">
+    Already have an account? <a class="rh-text-link" href="{% url 'login' %}">Sign In</a>
+  </p>
+{% endblock %}
