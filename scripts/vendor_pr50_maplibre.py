@@ -4,6 +4,7 @@ The source is the official MapLibre GL JS v5.24.0 GitHub release.
 The SHA-256 below is from the immutable release asset metadata.
 Run once from the repository root; commit the resulting assets.
 """
+
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -27,9 +28,13 @@ def main():
         by_name = files.namelist()
         assets = {}
         for filename, minimum in (("maplibre-gl.js", 200_000), ("maplibre-gl.css", 5_000)):
-            matches = [name for name in by_name if name == filename or name.endswith("/" + filename)]
+            matches = [
+                name for name in by_name if name == filename or name.endswith("/" + filename)
+            ]
             if len(matches) != 1:
-                raise ValueError(f"Expected exactly one {filename} in release, found {len(matches)}")
+                raise ValueError(
+                    f"Expected exactly one {filename} in release, found {len(matches)}"
+                )
             content = files.read(matches[0])
             if len(content) < minimum or len(content) > 12_000_000:
                 raise ValueError(f"Unexpected {filename} size: {len(content)}")
