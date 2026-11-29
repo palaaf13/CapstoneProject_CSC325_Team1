@@ -1,4 +1,5 @@
 """Django integration tests for the RamHub parking page."""
+
 import io
 import json
 from unittest.mock import patch
