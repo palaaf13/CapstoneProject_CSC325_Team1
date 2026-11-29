@@ -1,4 +1,5 @@
 """Cached weather endpoint for the RamHub parking page."""
+
 import json
 import logging
 from urllib.request import Request, urlopen
@@ -24,9 +25,9 @@ def parking_weather(request):
     if cached is not None:
         return JsonResponse(cached)
     try:
-        req = Request(FORECAST_URL, headers={
-            "Accept": "application/json", "User-Agent": "RamHub/1.0"
-        })
+        req = Request(
+            FORECAST_URL, headers={"Accept": "application/json", "User-Agent": "RamHub/1.0"}
+        )
         with urlopen(req, timeout=6) as response:
             payload = json.loads(response.read(256_000).decode("utf-8"))
         current = payload.get("current")
