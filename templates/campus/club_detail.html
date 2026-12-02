@@ -26,7 +26,7 @@
             {% for category in club.categories %}
               <li>
                 <a href="{% url 'campus:clubs' %}?category={{ category|urlencode }}"
-                   class="badge-neutral hover:bg-neutral-200">{{ category }}</a>
+                   class="tap badge-neutral hover:bg-neutral-200">{{ category }}</a>
               </li>
             {% endfor %}
           </ul>
@@ -118,7 +118,7 @@
       <section class="card card-pad" aria-labelledby="events-heading">
         <div class="flex items-baseline justify-between gap-3">
           <h2 id="events-heading" class="text-h3">Upcoming events</h2>
-          <a href="{% url 'campus:events' %}" class="shrink-0 rounded-sm text-meta text-accent-700 hover:underline">All clubs</a>
+          <a href="{% url 'campus:events' %}" class="tap shrink-0 rounded-sm text-meta text-accent-700 hover:underline">All clubs</a>
         </div>
 
         {% if events %}
