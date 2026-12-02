@@ -1242,6 +1242,12 @@
   animation-play-state: paused;
 }
 
+/* A paused ticker can leave its first links off the left edge. Put the list
+   back at the start for keyboard users, so the focused link is on screen. */
+.ticker:has(:focus-visible) .ticker-track {
+  animation: none;
+}
+
 .ticker-list {
   display: flex;
   align-items: center;
