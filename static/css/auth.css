@@ -261,7 +261,7 @@
   padding: 13px;
   border: 1px solid #34df92;
   border-radius: 11px;
-  background: linear-gradient(115deg, #007f48, #1aaf6a);
+  background: linear-gradient(115deg, #006f3f, #00844b);
   box-shadow: 0 8px 28px #00693e66;
   color: #fff;
   font: inherit;
@@ -275,6 +275,9 @@
 .rh-sign-in:hover { transform: translateY(-2px); box-shadow: 0 12px 35px #16c97a55; }
 
 .rh-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   padding: 2px 0;
   color: #67f7ae;
   font-weight: 700;

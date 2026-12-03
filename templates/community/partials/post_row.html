@@ -25,10 +25,10 @@ column, then kind, title, a short excerpt, tags, and a meta line.
 
     <div class="mt-2 flex flex-wrap items-center gap-2">
       {% for tag in post.tags %}
-        <a href="{% url 'community:feed' %}?tag={{ tag|urlencode }}" class="badge-neutral hover:bg-neutral-200">#{{ tag }}</a>
+        <a href="{% url 'community:feed' %}?tag={{ tag|urlencode }}" class="tap badge-neutral hover:bg-neutral-200">#{{ tag }}</a>
       {% endfor %}
       <a href="{% url 'community:post_detail' post.pk %}#comments"
-         class="rounded-sm text-meta font-medium text-neutral-600 hover:text-neutral-900 hover:underline">
+         class="tap rounded-sm text-meta font-medium text-neutral-600 hover:text-neutral-900 hover:underline">
         {{ post.comment_count }} comment{{ post.comment_count|pluralize }}
       </a>
     </div>

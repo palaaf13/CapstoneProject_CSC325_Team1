@@ -21,7 +21,7 @@ filled in; nothing is saved until the student clicks Save there.
   <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
     {% include "saved/partials/save_button.html" with item=event kind="event" is_saved=event.is_saved next=request.get_full_path compact=True %}
     <a href="{{ event.google_calendar_url }}" target="_blank" rel="noopener noreferrer"
-       class="inline-flex items-center gap-1.5 rounded-sm text-meta font-medium text-accent-700 hover:underline">
+       class="tap gap-1.5 rounded-sm text-meta font-medium text-accent-700 hover:underline">
       {% include "partials/icons/calendar.html" %}
       <span>Add to Google Calendar</span><span class="sr-only"> (opens in a new tab)</span>
     </a>
@@ -31,7 +31,7 @@ filled in; nothing is saved until the student clicks Save there.
     {% if request.user.is_authenticated and request.user.pk == event.posted_by_id or request.user.is_staff %}
       <form method="post" action="{% url 'campus:club_event_delete' event.club.slug event.pk %}">
         {% csrf_token %}
-        <button type="submit" class="rounded-sm text-meta text-danger-600 hover:underline">Remove</button>
+        <button type="submit" class="tap rounded-sm text-meta text-danger-600 hover:underline">Remove</button>
       </form>
     {% endif %}
   </div>

@@ -5,7 +5,7 @@
 {% block content %}
   <nav aria-label="Breadcrumb" class="mb-3 text-meta">
     <a href="{% if post %}{% url 'community:post_detail' post.pk %}{% else %}{% url 'community:feed' %}{% endif %}"
-       class="rounded-sm text-neutral-500 hover:text-neutral-900 hover:underline">
+       class="tap rounded-sm text-neutral-500 hover:text-neutral-900 hover:underline">
       &larr; {% if post %}Back to the post{% else %}Back to the feed{% endif %}
     </a>
   </nav>
