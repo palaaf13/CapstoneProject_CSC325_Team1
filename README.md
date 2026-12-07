@@ -52,13 +52,14 @@ owns its models, views, services, and tests together.
 | App | Responsibility | State |
 | --- | --- | --- |
 | `catalog` | Course and Professor, both directories, detail pages, data imports | Built |
-| `accounts` | Custom user, email verification, profiles | Planned |
-| `ratings` | Course and professor ratings, summary recomputation | Planned |
-| `community` | Posts, embedded comments, votes, tags, the feed | Planned |
-| `campus` | Clubs, jobs, parking, facilities | Placeholder pages |
-| `saved` | The filing cabinet: saved courses, professors, and clubs | Built |
-| `assistant` | Retrieval index and the Rambo assistant | Planned |
-| `moderation` | Reports, moderator actions, the queue | Planned |
+| `accounts` | Custom user, email confirmation, sign-in lockout, password reset, profiles | Built |
+| `ratings` | Course and professor ratings, summary recomputation | Built |
+| `community` | Posts, embedded comments, votes, tags, the feed | Built |
+| `campus` | Clubs, club events, and the Jobs, Parking and Facilities guides | Built |
+| `saved` | The filing cabinet: saved courses, professors, clubs, and events | Built |
+| `assistant` | Rambo, the AI assistant, with its fallback and evaluation suite | Built |
+| `moderation` | Report buttons, the moderator queue, and its action log | Built |
+| `notifications` | Alerts for replies to your posts, and reminders you set | Built |
 
 `config/` holds settings (split into `base`, `dev`, `prod`), the root URL
 configuration, and the site-level pages.
@@ -83,7 +84,7 @@ several that fail silently rather than erroring.
 | --- | --- | --- |
 | Full page | A rendered template | Any normal navigation |
 | HTMX partial | An HTML fragment | Live search, "Load more", inline updates |
-| DRF endpoint under `/api/` | JSON | Reserved for voting, autocomplete, and the assistant |
+| DRF endpoint under `/api/` | JSON | Not used. DRF is installed, but every feature turned out to need only full pages and HTMX |
 
 Each feature picks one and stays consistent. Everything degrades without
 JavaScript: the directories are plain GET forms, and the landing page is
@@ -487,11 +488,32 @@ teammate, and passed the pipeline.
 The directories themselves (course and professor pages, search and sort) were
 built in sprint 1. RH-21 (real class-schedule data) stays on the board.
 
-The rest of each epic stays on the board for later sprints. That covers the
-community feed and votes (RH-25, RH-26, an open PR), and the notifications
-and LMS stretch cards (RH-32, RH-33). Where a story's
-original wording mentioned something that does not exist yet (searching or
-saving feed *posts*), the issue says so in a scope note.
+**Sprint 4: Moderation, notifications and quality**
+
+| Story | What it does | Pull request | Acceptance tests |
+| --- | --- | --- | --- |
+| RH-13 Report content | A Report button on posts, comments and ratings | [#59](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/59) | `apps/moderation/tests/test_services.py`, `test_views.py` |
+| RH-14 Moderator queue | Moderators hide, restore or dismiss reported content; every action is logged | [#61](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/61) | `apps/moderation/tests/test_queue_services.py`, `test_queue_views.py` |
+| RH-32 Notifications | An alert when someone replies to your post, and reminders you set yourself | [#68](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/68) | `apps/notifications/tests/` |
+| RH-34 Tests | Tests for the paths that had none: post edits and removal, Rambo's links, missing static files, and the unusual error cases | [#66](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/66) | the files marked *RH-34* in the [test plan](#test-plan-overview) |
+| RH-35 Phone and accessibility | Links big enough to tap, a readable sign-in button, and a keyboard fix for the ticker | [#65](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/65) | `tests/test_tap_targets.py` |
+
+The community feed itself (posts, comments, votes and tags, RH-25 and RH-26)
+came in through [#11](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/11).
+
+Still on the board at the end of the project:
+
+- **RH-21, which professors teach each course.** It needs real class-schedule
+  data; an open pull request adds the course–professor links.
+- **RH-12, the profile rework, and RH-22, advice threads on course and
+  professor pages.** Both have open pull requests.
+- **RH-23, sharing class notes and files.** It needs a cloud storage account
+  for uploads, which the team has not set up.
+- **RH-33, Canvas and Blackboard.** It needs access the college does not give
+  student projects, so it was dropped.
+
+Where a story's original wording mentioned something that does not exist
+(searching or saving feed *posts*), the issue says so in a scope note.
 
 ### Branch protection
 
@@ -848,7 +870,7 @@ because each run costs real API money. It:
 A metric below its threshold exits non-zero and turns the pipeline red. Test, the stage branch
 protection requires, never calls the API.
 
-### Prompt-injection risk (to fix in Sprint 4)
+### Prompt-injection risk (still open)
 
 Rambo treats anything on farmingdale.edu as authoritative, and the search covers **every
 farmingdale.edu subdomain**. Some of those pages carry text written by people other than the
@@ -866,7 +888,7 @@ What is in place today narrows this but doesn't fix it:
 - the eval checks that phone numbers, emails, amounts and years come from cited passages, but only
   in the eval, not on the live site, and a planted page *is* a cited passage.
 
-No eval case attacks it yet. **Sprint 4 fix:**
+No eval case attacks it yet. **The planned fix:**
 - narrow `allowed_domains` to the main site (`www.farmingdale.edu`) and the few office subdomains
   Rambo needs;
 - add poisoned-page cases to the golden set (a fake search result with planted instructions), and
@@ -981,6 +1003,9 @@ Four categories of automated test, plus the manual checks that cover what we do
 not yet automate. Everything runs with `pytest`, against a **real MongoDB** in a
 throwaway `test_` database — never a mock and never your development data.
 
+The suite has **906 cases** once the open RH-34 and RH-35 pull requests are
+merged. Files marked *RH-34* or *RH-35* arrive with those pull requests.
+
 ### 1. Unit tests — one function or model at a time
 
 Scope: a single service function or model behaviour, with its data created
@@ -988,8 +1013,22 @@ directly in the test.
 
 | File | Cases | What it proves |
 | --- | --- | --- |
-| `apps/catalog/tests/test_services.py` | 29 | Search matches a code and a title, department filtering, every sort order, and both directions of the course↔professor link |
+| `apps/catalog/tests/test_services.py` | 36 | Search matches a code and a title, department filtering, every sort order, and both directions of the course↔professor link |
 | `apps/catalog/tests/test_models.py` | 13 | ObjectId primary keys, embedded summaries, the unique constraint on course code, the Bayesian ranking score |
+| `apps/ratings/tests/test_services.py` | 23 | Averages are recomputed on every rating, edit and removal; one rating per student |
+| `apps/ratings/tests/test_models.py` | 10 | Ratings as stored: score ranges and one rating per student |
+| `apps/community/tests/test_services.py` | 12 | Votes are recounted, never drifted; only authors edit; removal keeps the thread |
+| `apps/community/tests/test_forms.py` | 8 | Tags are cleaned and capped; bad feed filters fall back to the default |
+| `apps/campus/tests/test_models.py` | 32 | The values the club pages show, worked out from each club |
+| `apps/campus/tests/test_services.py` | 12 | The club directory's category filter, its counts, and where each club's data came from |
+| `apps/moderation/tests/test_services.py` | 17 | Who may report what, and that a student reports a thing only once |
+| `apps/moderation/tests/test_queue_services.py` | 18 | Hide, restore and dismiss, what each does to the content and its reports, and the log |
+| `apps/moderation/tests/test_edge_cases.py` | 23 | *RH-34.* Damaged ids, deleted content, and a double-clicked report |
+| `apps/assistant/tests/test_rambo.py` | 49 | Rambo's loop with a fake AI: tools, links only to farmingdale.edu, every error becomes the fallback |
+| `apps/assistant/tests/test_rambo_markdown.py` | 9 | *RH-34.* Rambo's answers are escaped, and only farmingdale.edu links survive |
+| `apps/assistant/tests/test_edge_cases.py` | 18 | *RH-34.* Rambo when the database, a tool or the API fails |
+| `apps/accounts/tests/test_edge_cases.py` | 10 | *RH-34.* Damaged confirmation links, and the lockout counter expiring mid-count |
+| `tests/test_ticker.py` | 13 | The stock-board ticker's items and their links |
 
 Example: a 5.0 rating from one student must not outrank a 4.9 from 226, so the
 ranking function is tested directly rather than through a page.
@@ -1001,10 +1040,33 @@ database, and template rendering, using Django's test client.
 
 | File | Cases | What it proves |
 | --- | --- | --- |
-| `apps/catalog/tests/test_views.py` | 21 | Both directories render, search narrows results, bad query strings degrade instead of erroring, unknown records return 404 |
-| `tests/test_landing.py` | 22 | The landing page renders real counts, motion libraries load only there, the page works with JavaScript off |
-| `tests/test_smoke.py` | 5 | Every page in the navigation returns 200 and the active tab is correct |
-| `apps/catalog/tests/test_admin.py` | 4 | The admin renders for rated and unrated records |
+| `apps/catalog/tests/test_views.py` | 24 | Both directories render, search narrows results, bad query strings degrade instead of erroring, unknown records return 404 |
+| `apps/ratings/tests/test_rate_courses.py` | 14 | Signing in to rate a course, editing the rating, and the page's averages |
+| `apps/ratings/tests/test_rate_professors.py` | 10 | The same for professors |
+| `apps/community/tests/test_views.py` | 11 | The feed, sign-in gates, and the HTMX vote fragment |
+| `apps/community/tests/test_write_views.py` | 17 | *RH-34.* Editing and removing posts and comments, empty comments and bad votes |
+| `apps/campus/tests/test_views.py` | 32 | The club directory and club pages |
+| `apps/campus/tests/test_events.py` | 16 | Posting a club event, the events page, and the Google Calendar link |
+| `apps/campus/tests/test_guides.py` | 12 | The Jobs, Parking and Facilities guides |
+| `apps/campus/tests/test_search.py` | 16 | Club search: what matches, and what comes first |
+| `apps/campus/tests/test_event_search.py` | 8 | Club events in the global search |
+| `apps/campus/test_pr50_parking.py` | 3 | The Parking page and its building navigator |
+| `apps/saved/tests/test_saved.py` | 21 | Saving and removing courses, professors and clubs |
+| `apps/saved/tests/test_saved_events.py` | 9 | Saving club events |
+| `apps/accounts/tests/test_registration.py` | 13 | Sign-up, the confirmation email, and the confirmation link |
+| `apps/accounts/tests/test_registration_email_failures.py` | 14 | Sign-up when the confirmation email can't be sent |
+| `apps/accounts/tests/test_sign_in.py` | 16 | Signing in with an email, signing out, and the per-IP lockout |
+| `apps/accounts/tests/test_password_reset.py` | 11 | Password reset by email, and its rate limit |
+| `apps/accounts/tests/test_profile.py` | 13 | A student sees and edits only their own profile |
+| `apps/accounts/tests/test_account_pages_design.py` | 9 | The account pages use the shared login design |
+| `apps/moderation/tests/test_views.py` | 14 | The report form |
+| `apps/moderation/tests/test_queue_views.py` | 17 | The moderator queue is for moderators only, and its actions |
+| `apps/assistant/tests/test_rambo_views.py` | 32 | The Rambo page, its fallback links, and the hourly limit |
+| `apps/notifications/tests/test_notifications.py` | 20 | Reply alerts, the bell's count, and setting and finishing reminders |
+| `tests/test_landing.py` | 30 | The landing page renders real counts, motion libraries load only there, the page works with JavaScript off |
+| `tests/test_search.py` | 14 | The global search across courses, professors and clubs |
+| `tests/test_smoke.py` | 14 | Every page in the navigation returns 200 and the active tab is correct |
+| `apps/catalog/tests/test_admin.py` | 7 | The admin renders for rated and unrated records |
 
 These catch the failures unit tests cannot see: a template referencing a field
 that no longer exists, or a URL that stopped resolving.
@@ -1017,17 +1079,29 @@ by tests rather than by memory.
 
 | File | Cases | What it proves |
 | --- | --- | --- |
-| `apps/catalog/tests/test_import_rmp.py` | 16 | Imported ratings are always tagged as RateMyProfessors data, student ratings are never overwritten, "no data" never renders as a zero |
+| `apps/catalog/tests/test_import_rmp.py` | 18 | Imported ratings are always tagged as RateMyProfessors data, student ratings are never overwritten, "no data" never renders as a zero |
 | `apps/catalog/tests/test_import_directory.py` | 13 | Faculty import is idempotent, never writes ratings, never invents course assignments |
 | `apps/catalog/tests/test_import_catalog.py` | 12 | Course import is idempotent, courses without a published credit value stay null |
+| `apps/campus/tests/test_import_clubs.py` | 36 | Club import never invents a meeting time, never imports a person, never duplicates |
+| `apps/campus/tests/test_club_export.py` | 8 | Guards on the committed RamCentral export file |
 | `apps/catalog/tests/test_seed_demo.py` | 5 | Running the full seed twice leaves identical data |
+| `apps/accounts/tests/test_user_migration.py` | 2 | Existing accounts survive the move to the custom user model |
 
-### 4. System and accessibility checks — currently manual
+### 4. Build, static file and accessibility tests
+
+| File | Cases | What it proves |
+| --- | --- | --- |
+| `tests/test_tap_targets.py` | 19 | *RH-35.* Small links stay at least 24px tall, and the sign-in button's text passes contrast |
+| `tests/test_static_files.py` | 26 | *RH-34.* Every file a page asks for is in the repo (five Parking images are not yet, so they are marked as expected failures) |
+| `tests/test_prepare_vercel_build.py` | 7 | The Deploy stage installs exactly what the Test stage ran |
+| `tests/test_evals.py` | 40 | The evaluation suite's scoring, with no API calls |
+
+### 5. System and accessibility checks — still manual
 
 | Check | How | When |
 | --- | --- | --- |
-| Accessibility | axe (WCAG 2.1 A/AA) on each new page | Before a feature is called done |
-| Responsive | Every screen at 375px and desktop | Before a feature is called done |
+| Accessibility | A script run in the browser: unnamed controls, missing alt text, headings, contrast | Before a feature is called done |
+| Responsive | Every screen at 375px and desktop, with no sideways scrolling | Before a feature is called done |
 | Keyboard | Tab through the page; focus must always be visible | Before a feature is called done |
 | Contrast | Ratios computed against the design tokens | When a colour token changes |
 
@@ -1047,10 +1121,11 @@ Stated plainly, because a test plan that claims full coverage is not useful:
   HTMX swaps and the landing page motion are verified by hand.
 - **No load or performance testing.** Page timings have only been measured
   informally.
-- **Accessibility is not automated.** axe is run manually; it should move into
-  CI.
-- **No tests for features not yet built.** Each should arrive with its own
-  tests, per the definition of done. Ratings and Rambo did.
+- **Accessibility is only partly automated.** Tap sizes and the sign-in
+  button's contrast are tested; the rest is checked by hand. The last pass
+  (RH-35) did not cover tablet width or tab through every page.
+- **The Parking page has its own JavaScript tests** (`static/parking/parking.test.cjs`)
+  that CI does not run.
 - **The AI is only evaluated, never unit-tested live.** Unit tests mock it; the
   real model is measured by the [evaluation suite](#evaluation-suite), which
   needs the API key and so runs in its own Eval stage.
@@ -1068,7 +1143,7 @@ config/              settings/{base,dev,prod}.py, urls, views for site-level pag
 mongo_migrations/    regenerated admin/auth/contenttypes migrations (see its docstring)
   context_processors.py  builds the nav and marks the active tab
 apps/                accounts, catalog, ratings, community, campus, saved,
-                     assistant, moderation
+                     assistant, moderation, notifications
 apps/catalog/        Course + Professor, the two directories, and the detail
   services.py        pages. Query logic lives here, never in a view.
   forms.py           query-string validation for the directories
