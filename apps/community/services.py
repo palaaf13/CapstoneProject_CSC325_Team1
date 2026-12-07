@@ -15,6 +15,8 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 
+from apps.notifications import services as notifications
+
 from .forms import FeedQuery
 from .models import Comment, Post, Vote, VoteTarget
 
@@ -127,6 +129,7 @@ def add_comment(user, post: Post, body: str) -> Comment:
     post.comments.append(comment)
     post.comment_count = len(post.live_comments)
     post.save(update_fields=["comments", "comment_count"])
+    notifications.notify_reply(post=post, comment=comment, replier_name=display_name(user))
     return comment
 
 
