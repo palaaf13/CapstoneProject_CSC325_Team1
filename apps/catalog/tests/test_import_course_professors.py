@@ -1,4 +1,4 @@
-﻿import csv
+import csv
 from io import StringIO
 
 import pytest
@@ -23,8 +23,11 @@ def report(tmp_path, rows):
 
 def row(**overrides):
     result = {
-        "course_code": "CSC 325", "course_title": "Software Engineering",
-        "professor_name": "Ada Lovelace", "term": "Fall 2026", "supporting_crns": "12345",
+        "course_code": "CSC 325",
+        "course_title": "Software Engineering",
+        "professor_name": "Ada Lovelace",
+        "term": "Fall 2026",
+        "supporting_crns": "12345",
     }
     result.update(overrides)
     return result
@@ -52,7 +55,9 @@ def test_dry_run_does_not_change_relationships(tmp_path, make_course, make_profe
 def test_apply_creates_both_sides(tmp_path, make_course, make_professor):
     course, professor = objects(make_course, make_professor)
     run(report(tmp_path, [row()]), "--apply")
-    assert Professor.objects.get(pk=professor.pk).pk in Course.objects.get(pk=course.pk).professor_ids
+    assert (
+        Professor.objects.get(pk=professor.pk).pk in Course.objects.get(pk=course.pk).professor_ids
+    )
     assert Course.objects.get(pk=course.pk).pk in Professor.objects.get(pk=professor.pk).course_ids
 
 
@@ -100,7 +105,9 @@ def test_missing_professor_is_skipped(tmp_path, make_course):
 
 
 @pytest.mark.parametrize("bad_row", [row(course_code=""), row(term="")])
-def test_invalid_csv_rows_are_rejected_before_import(tmp_path, make_course, make_professor, bad_row):
+def test_invalid_csv_rows_are_rejected_before_import(
+    tmp_path, make_course, make_professor, bad_row
+):
     course, professor = objects(make_course, make_professor)
     with pytest.raises(CommandError, match="invalid"):
         run(report(tmp_path, [row(), bad_row]), "--apply")
@@ -108,17 +115,26 @@ def test_invalid_csv_rows_are_rejected_before_import(tmp_path, make_course, make
     assert Professor.objects.get(pk=professor.pk).course_ids == []
 
 
-def test_unexpected_failure_rolls_back_whole_apply_batch(tmp_path, make_course, make_professor, monkeypatch):
+def test_unexpected_failure_rolls_back_whole_apply_batch(
+    tmp_path, make_course, make_professor, monkeypatch
+):
     from apps.catalog.management.commands import import_course_professors
 
     course1 = make_course(code="CSC 325", title="Software Engineering")
     professor1 = make_professor(first_name="Ada", last_name="Lovelace")
     course2 = make_course(code="CSC 326", title="Advanced Software Engineering")
     professor2 = make_professor(first_name="Grace", last_name="Hopper")
-    path = report(tmp_path, [
-        row(),
-        row(course_code="CSC 326", course_title="Advanced Software Engineering", professor_name="Grace Hopper"),
-    ])
+    path = report(
+        tmp_path,
+        [
+            row(),
+            row(
+                course_code="CSC 326",
+                course_title="Advanced Software Engineering",
+                professor_name="Grace Hopper",
+            ),
+        ],
+    )
     original = import_course_professors.link_course_and_professor
     calls = 0
 

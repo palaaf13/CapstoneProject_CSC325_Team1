@@ -1,4 +1,4 @@
-﻿"""Safely link verified Banner course-professor associations from an audit CSV."""
+"""Safely link verified Banner course-professor associations from an audit CSV."""
 
 import csv
 import string
@@ -27,9 +27,15 @@ class Command(BaseCommand):
     help = "Dry-run or apply verified course-professor links from an audit report."
 
     def add_arguments(self, parser) -> None:
-        default_file = Path(settings.BASE_DIR) / "audit_reports" / "proposed_course_professor_links.csv"
-        parser.add_argument("--file", default=str(default_file), help="Proposed-links CSV from the Banner audit.")
-        parser.add_argument("--apply", action="store_true", help="Write the resolved links. Default is dry-run.")
+        default_file = (
+            Path(settings.BASE_DIR) / "audit_reports" / "proposed_course_professor_links.csv"
+        )
+        parser.add_argument(
+            "--file", default=str(default_file), help="Proposed-links CSV from the Banner audit."
+        )
+        parser.add_argument(
+            "--apply", action="store_true", help="Write the resolved links. Default is dry-run."
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         path = Path(options["file"])
@@ -40,7 +46,9 @@ class Command(BaseCommand):
         for row_number, course, professor, _row in resolved:
             key = (course.pk, professor.pk)
             if key in seen:
-                skipped.append((row_number, "duplicate course-professor proposal; duplicate row ignored"))
+                skipped.append(
+                    (row_number, "duplicate course-professor proposal; duplicate row ignored")
+                )
                 continue
             seen.add(key)
             if course.pk in professor.course_ids and professor.pk in course.professor_ids:
@@ -65,7 +73,9 @@ class Command(BaseCommand):
         for row_number, reason in skipped:
             self.stdout.write(self.style.WARNING(f"Row {row_number}: skipped — {reason}"))
         if not options["apply"]:
-            self.stdout.write("Dry-run only; no relationships were changed. Use --apply to write resolved links.")
+            self.stdout.write(
+                "Dry-run only; no relationships were changed. Use --apply to write resolved links."
+            )
 
     def _load_and_validate(self, path: Path) -> list[tuple[int, dict[str, str]]]:
         if not path.is_file():
@@ -81,12 +91,16 @@ class Command(BaseCommand):
                 reader.fieldnames = fields
                 missing = [field for field in REQUIRED_COLUMNS if field not in fields]
                 if missing:
-                    raise CommandError(f"Proposed-links CSV is missing required columns: {', '.join(missing)}")
+                    raise CommandError(
+                        f"Proposed-links CSV is missing required columns: {', '.join(missing)}"
+                    )
                 rows = []
                 for row_number, raw in enumerate(reader, start=2):
                     if None in raw:
                         raise CommandError(f"Row {row_number} has more values than the CSV header.")
-                    row = {key: (value or "").strip() for key, value in raw.items() if key is not None}
+                    row = {
+                        key: (value or "").strip() for key, value in raw.items() if key is not None
+                    }
                     missing_values = [field for field in REQUIRED_COLUMNS if not row.get(field)]
                     if missing_values:
                         raise CommandError(
@@ -110,7 +124,9 @@ class Command(BaseCommand):
 
         resolved, skipped = [], []
         for row_number, row in rows:
-            courses = courses_by_key.get((normalize(row["course_code"]), normalize(row["course_title"])), [])
+            courses = courses_by_key.get(
+                (normalize(row["course_code"]), normalize(row["course_title"])), []
+            )
             professors = professors_by_name.get(normalize(row["professor_name"]), [])
             reasons = []
             if not courses:
@@ -126,5 +142,3 @@ class Command(BaseCommand):
             else:
                 resolved.append((row_number, courses[0], professors[0], row))
         return resolved, skipped
-
-
