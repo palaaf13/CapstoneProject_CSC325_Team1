@@ -1,7 +1,6 @@
 ﻿"""Safely link verified Banner course-professor associations from an audit CSV."""
 
 import csv
-import re
 import string
 import unicodedata
 from collections import defaultdict
@@ -38,7 +37,7 @@ class Command(BaseCommand):
         resolved, skipped = self._resolve(rows)
         already_present, to_add = [], []
         seen = set()
-        for row_number, course, professor, row in resolved:
+        for row_number, course, professor, _row in resolved:
             key = (course.pk, professor.pk)
             if key in seen:
                 skipped.append((row_number, "duplicate course-professor proposal; duplicate row ignored"))
