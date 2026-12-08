@@ -75,6 +75,29 @@ MongoDB is a document store, so the model design is not relational:
 - **Denormalized summaries.** Averages are stored and recomputed on write, never
   aggregated live on a list page.
 
+### Notes attachments
+
+Notes posts can carry files (PDF, PNG/JPG/WebP, .txt/.md, .docx, .pptx). The
+rules live in `apps/community/attachments.py`, and every one is an allowlist:
+
+- **Type comes from the bytes**, and must match the extension. Anything else
+  (HTML, SVG, executables, `.docm`, a script renamed `.pdf`) is refused.
+- **Images are re-encoded**, which strips EXIF/GPS and destroys hidden payloads.
+- **PDFs** with JavaScript, launch/auto-run actions, embedded files or XFA forms
+  are refused, including when hidden inside compressed streams.
+- **Word/PowerPoint** files with macros, ActiveX or embedded objects, path
+  tricks, encryption, or zip-bomb ratios are refused.
+- **Names are rebuilt** from safe characters; nothing from the browser is trusted.
+
+Storage: the bytes are kept in MongoDB (`NoteAttachment`, its own collection —
+the app has no disk). Limits in settings (`NOTES_*`, overridable in `.env`):
+4 MB per upload (Vercel caps a request at 4.5 MB), 5 files per post, 25 MB per
+student, 15 uploads per 24 hours. Removing a file or a post deletes the bytes.
+
+Downloads go through `attachment_download`: signed-in students only, never from
+a removed post, always `Content-Disposition: attachment` with `nosniff`, a
+sandboxing CSP and `no-store`, so a file can never run as part of RamHub.
+
 ### Request styles
 
 | Style | Returns | Used for |

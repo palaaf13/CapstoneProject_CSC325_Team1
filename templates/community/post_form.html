@@ -2,6 +2,18 @@
 
 {% block title %}{% if post %}Edit post{% elif about %}New thread about {{ about.name }}{% else %}Write a post{% endif %} · Feed · RamHub{% endblock %}
 
+{% block extra_head %}
+  {# The file field only matters for Notes. Browsers that support :has() hide it otherwise; #}
+  {# the rest just show it, and the server enforces the rule either way. #}
+  <style>
+    @supports selector(:has(*)) {
+      .attach-field { display: none; }
+      form:has(input[name="kind"][value="notes"]:checked) .attach-field,
+      .attach-field.has-error { display: block; }
+    }
+  </style>
+{% endblock %}
+
 {% block content %}
   {% comment %}
   Three entry points share this form: a new feed post, a new thread about a
@@ -32,7 +44,7 @@
     {% include "partials/page_header.html" with title="Write a post" subtitle="Share notes, ask a question, or start a discussion. Keep it to what you actually experienced — see the community guidelines." %}
   {% endif %}
 
-  <form method="post" class="card card-pad max-w-2xl space-y-4" novalidate>
+  <form method="post" enctype="multipart/form-data" class="card card-pad max-w-2xl space-y-4" novalidate>
     {% csrf_token %}
     {% if form.non_field_errors %}<p class="field-error">{{ form.non_field_errors.0 }}</p>{% endif %}
 
@@ -52,7 +64,23 @@
     </fieldset>
 
     {% for field in form %}
-      {% if field.name != "kind" %}
+      {% if field.name == "attachments" %}
+        <div class="attach-field{% if field.errors %} has-error{% endif %}">
+          <label for="{{ field.id_for_label }}" class="field-label">Attach notes <span class="font-normal text-neutral-500">(optional)</span></label>
+          <input type="file" name="attachments" id="{{ field.id_for_label }}" multiple
+                 accept="{{ field.field.widget.attrs.accept }}"
+                 class="{% if field.errors %}field-input-error{% else %}field-input{% endif %}"
+                 {% if field.errors %}aria-invalid="true" aria-describedby="attachments-error"{% else %}aria-describedby="attachments-hint"{% endif %}>
+          {% if field.errors %}
+            <ul id="attachments-error" class="field-error">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+          {% else %}
+            <p id="attachments-hint" class="field-hint">{{ field.help_text }}</p>
+          {% endif %}
+          {% if post and post.attachment_count %}
+            <p class="field-hint">This post already has {{ post.attachment_count }} file{{ post.attachment_count|pluralize }}; new ones are added alongside them.</p>
+          {% endif %}
+        </div>
+      {% elif field.name != "kind" %}
         <div>
           <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}{% if not field.field.required %} <span class="font-normal text-neutral-500">(optional)</span>{% endif %}</label>
           {% if field.name == "body" %}
@@ -78,4 +106,22 @@
       <button type="submit" class="btn-primary">{% if post %}Save changes{% else %}Post{% endif %}</button>
     </div>
   </form>
+
+  {% if post and attachments %}
+    <section aria-labelledby="files-heading" class="card card-pad mt-4 max-w-2xl">
+      <h2 id="files-heading" class="text-h3">Attached files</h2>
+      <ul role="list" class="mt-2 divide-y divide-neutral-200">
+        {% for file in attachments %}
+          <li class="flex flex-wrap items-center gap-2 py-2">
+            <span class="min-w-0 flex-1 break-all">{{ file.filename }}</span>
+            <span class="text-meta text-neutral-500">{{ file.kind_label }} &middot; {{ file.size|filesizeformat }}</span>
+            <form method="post" action="{% url 'community:attachment_remove' post.pk file.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn-ghost btn-sm text-danger-600">Delete file</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
 {% endblock %}

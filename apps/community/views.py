@@ -14,20 +14,22 @@ from collections.abc import Callable
 from functools import wraps
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.template.defaultfilters import filesizeformat
 from django.urls import NoReverseMatch, reverse
-from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_GET, require_POST
 
 from apps.catalog.models import Course, Professor
 
 from . import services
 from .forms import SORTS, CommentForm, FeedQuery, FeedQueryForm, PostForm, VoteForm
-from .models import Comment, Post, PostKind
+from .models import Comment, NoteAttachment, Post, PostKind
 
 
 def login_url() -> str:
@@ -68,6 +70,39 @@ def _page_url(query: FeedQuery, page_number: int) -> str:
     params = {k: v for k, v in query._asdict().items() if v and k != "page"}
     params["page"] = page_number
     return "?" + urlencode(params)
+
+
+def _post_form(request: HttpRequest, **kwargs) -> PostForm:
+    """
+    The post form, bound on POST. Uploads are kept in memory only, so a request
+    too large to hold arrives without its files; say so instead of silently
+    dropping them. (Vercel would refuse anything much bigger anyway.)
+    """
+    if request.method != "POST":
+        return PostForm(**kwargs)
+    try:
+        length = int(request.META.get("CONTENT_LENGTH") or 0)
+    except ValueError:
+        length = 0
+    too_big = length > settings.FILE_UPLOAD_MAX_MEMORY_SIZE
+    form = PostForm(request.POST, None if too_big else request.FILES, **kwargs)
+    if too_big:
+        form.is_valid()
+        form.add_error(
+            "attachments",
+            "Those files add up to more than "
+            f"{filesizeformat(settings.NOTES_MAX_REQUEST_BYTES)}. Attach fewer at a time.",
+        )
+    return form
+
+
+def _save_or_explain(form: PostForm, save: Callable[[], Post]) -> Post | None:
+    """Run a save; a limit hit in services (quota, daily cap) becomes a form error."""
+    try:
+        return save()
+    except ValidationError as error:
+        form.add_error("attachments" if form.cleaned_data.get("attachments") else None, error)
+        return None
 
 
 # -- reading ---------------------------------------------------------------
@@ -124,6 +159,9 @@ def _detail_context(request: HttpRequest, post: Post, form: CommentForm | None =
     ]
     return {
         "post": post,
+        "attachments": services.attachments_for(post) if not post.is_removed else [],
+        "can_download": services.can_download(request.user, post),
+        "can_remove_attachment": services.can_remove_attachment(request.user, post),
         "comments": comments,
         "comment_form": form or CommentForm(),
         "my_vote": services.votes_by(request.user, [post]).get(post.pk, 0),
@@ -142,10 +180,15 @@ def post_detail(request: HttpRequest, post_id: str) -> HttpResponse:
 # -- writing ---------------------------------------------------------------
 @login_required_for_feed
 def post_create(request: HttpRequest) -> HttpResponse:
-    form = PostForm(request.POST or None)
+    # "Share notes" on the Notes filter links here with ?kind=notes preselected.
+    kind = request.GET.get("kind")
+    form = _post_form(request, initial={"kind": kind} if kind in PostKind.values else None)
     if request.method == "POST" and form.is_valid():
-        post = services.create_post(author=request.user, **form.cleaned_data)
-        return redirect("community:post_detail", post_id=post.pk)
+        post = _save_or_explain(
+            form, lambda: services.create_post(author=request.user, **form.cleaned_data)
+        )
+        if post is not None:
+            return redirect("community:post_detail", post_id=post.pk)
     return render(request, "community/post_form.html", {"form": form, "post": None})
 
 
@@ -170,12 +213,16 @@ def _thread_create(
     request: HttpRequest, *, professor: Professor | None = None, course: Course | None = None
 ) -> HttpResponse:
     """The shared body of the two "start a thread" views."""
-    form = PostForm(request.POST or None)
+    form = _post_form(request)
     if request.method == "POST" and form.is_valid():
-        post = services.create_post(
-            author=request.user, professor=professor, course=course, **form.cleaned_data
+        post = _save_or_explain(
+            form,
+            lambda: services.create_post(
+                author=request.user, professor=professor, course=course, **form.cleaned_data
+            ),
         )
-        return redirect("community:post_detail", post_id=post.pk)
+        if post is not None:
+            return redirect("community:post_detail", post_id=post.pk)
     context = {"form": form, "post": None, "about": _about(professor=professor, course=course)}
     return render(request, "community/post_form.html", context)
 
@@ -209,11 +256,15 @@ def post_edit(request: HttpRequest, post_id: str) -> HttpResponse:
         "body": post.body,
         "tags": ", ".join(post.tags),
     }
-    form = PostForm(request.POST or None, initial=initial)
+    form = _post_form(request, initial=initial, has_attachments=bool(post.attachment_count))
     if request.method == "POST" and form.is_valid():
-        services.edit_post(request.user, post, **form.cleaned_data)
-        return redirect("community:post_detail", post_id=post.pk)
-    return render(request, "community/post_form.html", {"form": form, "post": post})
+        saved = _save_or_explain(
+            form, lambda: services.edit_post(request.user, post, **form.cleaned_data)
+        )
+        if saved is not None:
+            return redirect("community:post_detail", post_id=post.pk)
+    context = {"form": form, "post": post, "attachments": services.attachments_for(post)}
+    return render(request, "community/post_form.html", context)
 
 
 @require_POST
@@ -265,3 +316,52 @@ def post_vote(request: HttpRequest, post_id: str) -> HttpResponse:
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         next_url = reverse("community:post_detail", args=[post.pk])
     return redirect(next_url)
+
+
+# -- attachments -----------------------------------------------------------
+@require_GET
+@login_required_for_feed
+def attachment_download(request: HttpRequest, post_id: str, attachment_id: str) -> HttpResponse:
+    """
+    Send one attached file, as a download only.
+
+    Every header here is a layer of defence in case a harmful file ever got
+    past attachments.clean_upload:
+
+    * ``Content-Disposition: attachment`` — the browser saves the file instead
+      of opening it on our domain, so it can't run as part of RamHub.
+    * ``X-Content-Type-Options: nosniff`` — the browser must believe our
+      Content-Type rather than guess one (e.g. "this looks like HTML").
+    * ``Content-Security-Policy: default-src 'none'; sandbox`` — even if it
+      were displayed, it could load nothing, run nothing, and has no origin.
+    * ``Cache-Control: private, no-store`` — shared caches and proxies never
+      keep a copy; files are for signed-in students only.
+    * ``Cross-Origin-Resource-Policy: same-origin`` — other sites can't embed
+      or hotlink the file.
+    """
+    attachment = services.attachment_for_download(request.user, post_id, attachment_id)
+    if attachment is None:
+        raise Http404("No such file.")
+    response = HttpResponse(bytes(attachment.data), content_type=attachment.content_type)
+    response["Content-Disposition"] = content_disposition_header(
+        as_attachment=True, filename=attachment.filename
+    )
+    response["Content-Length"] = str(len(attachment.data))
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    response["Cache-Control"] = "private, no-store, max-age=0"
+    response["Cross-Origin-Resource-Policy"] = "same-origin"
+    response["Referrer-Policy"] = "no-referrer"
+    response["X-Download-Options"] = "noopen"
+    return response
+
+
+@require_POST
+@login_required_for_feed
+def attachment_remove(request: HttpRequest, post_id: str, attachment_id: str) -> HttpResponse:
+    post = _post_or_404(post_id)
+    try:
+        services.remove_attachment(request.user, post, attachment_id)
+    except NoteAttachment.DoesNotExist:
+        raise Http404("No such file.") from None
+    return redirect(reverse("community:post_detail", args=[post.pk]) + "#attachments")

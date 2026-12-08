@@ -19,7 +19,15 @@ Three MongoDB decisions shape this file (see CLAUDE.md):
 4. Votes are their own collection keyed on (user, target_type, target_id), as
    in CLAUDE.md's data model, so the same table can carry comment votes later.
 
+5. Files attached to Notes posts live in their own collection
+   (``NoteAttachment``), never inside the Post: a post document is read on every
+   feed page, and file bytes must only be loaded by the download view. Always
+   query attachments with ``.defer("data")`` unless you are serving the file.
+   ``attachment_count`` is denormalized onto the Post like ``comment_count``.
+
 User content is soft-deleted (``is_removed``) so thread structure survives.
+Attachments are the exception: removing one, or the post it belongs to, deletes
+the stored file outright, so nothing a student took down lingers in the database.
 """
 
 from bson import ObjectId
@@ -87,6 +95,7 @@ class Post(models.Model):
     # Denormalized — written only by services.py.
     score = models.IntegerField(default=0)
     comment_count = models.PositiveIntegerField(default=0)
+    attachment_count = models.PositiveIntegerField(default=0)
 
     created_at = models.DateTimeField(default=timezone.now)
     edited_at = models.DateTimeField(null=True, blank=True)
@@ -107,6 +116,46 @@ class Post(models.Model):
     @property
     def live_comments(self) -> list[Comment]:
         return [c for c in self.comments if not c.is_removed]
+
+
+class NoteAttachment(models.Model):
+    """
+    One file attached to a Notes post. The bytes are stored here, in MongoDB,
+    because the site runs serverless with no disk to write to.
+
+    Everything in this row was produced by ``attachments.clean_upload``: the
+    name is sanitized, the type was detected from the bytes, and images were
+    re-encoded without their metadata. Nothing here is taken from the browser.
+    """
+
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="attachments")
+    uploader = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="note_attachments"
+    )
+    filename = models.CharField(max_length=100)
+    content_type = models.CharField(max_length=120)
+    size = models.PositiveIntegerField()
+    # Lets a moderator find every copy of a file that was taken down.
+    sha256 = models.CharField(max_length=64)
+    data = models.BinaryField()
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [
+            models.Index(fields=["post", "created_at"], name="community_att_post_idx"),
+            models.Index(fields=["uploader", "-created_at"], name="community_att_user_idx"),
+            models.Index(fields=["sha256"], name="community_att_sha_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return self.filename
+
+    @property
+    def kind_label(self) -> str:
+        from .attachments import LABEL_BY_CONTENT_TYPE
+
+        return LABEL_BY_CONTENT_TYPE.get(self.content_type, "File")
 
 
 class VoteTarget(models.TextChoices):

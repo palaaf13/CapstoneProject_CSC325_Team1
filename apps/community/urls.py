@@ -24,6 +24,16 @@ urlpatterns = [
     path("feed/posts/<str:post_id>/vote/", views.post_vote, name="post_vote"),
     path("feed/posts/<str:post_id>/comments/", views.comment_create, name="comment_create"),
     path(
+        "feed/posts/<str:post_id>/files/<str:attachment_id>/",
+        views.attachment_download,
+        name="attachment_download",
+    ),
+    path(
+        "feed/posts/<str:post_id>/files/<str:attachment_id>/remove/",
+        views.attachment_remove,
+        name="attachment_remove",
+    ),
+    path(
         "feed/posts/<str:post_id>/comments/<str:comment_id>/remove/",
         views.comment_remove,
         name="comment_remove",
