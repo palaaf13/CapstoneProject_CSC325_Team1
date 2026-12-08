@@ -1,0 +1,36 @@
+name: Vendor MapLibre for parking PR #50
+
+on:
+  push:
+    branches:
+      - feature/ramhub-parking-buildings
+    paths:
+      - .github/workflows/vendor-pr50-maplibre.yml
+      - scripts/vendor_pr50_maplibre.py
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/ramhub-parking-buildings
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Fetch and verify official MapLibre release
+        run: python scripts/vendor_pr50_maplibre.py
+      - name: Commit first-party map library
+        run: |
+          set -euo pipefail
+          git add static/parking/vendor/maplibre-gl.js static/parking/vendor/maplibre-gl.css
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Vendor checksum-verified MapLibre assets for parking"
+            git push origin HEAD:feature/ramhub-parking-buildings
+          fi

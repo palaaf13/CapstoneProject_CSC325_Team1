@@ -222,6 +222,12 @@
            text-meta font-medium whitespace-nowrap;
   }
 
+  /* Small text links and tags: at least 24px tall, so they're easy to tap. */
+  .tap {
+    @apply inline-flex items-center;
+    min-height: 1.5rem;
+  }
+
   .badge-neutral { @apply bg-neutral-100 text-neutral-700; }
   .badge-accent  { @apply bg-accent-50 text-accent-700; }
   .badge-danger  { @apply bg-danger-50 text-danger-700; }
@@ -256,6 +262,23 @@
   .nav-tab-mobile-active {
     @apply bg-accent-50 text-accent-700
            border-l-2 border-accent-600 rounded-l-none;
+  }
+
+  /* Profile section nav: a scrolling tab row on phones, a sidebar from md. */
+  .profile-nav-link,
+  .profile-nav-link-active {
+    @apply block shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-body font-medium
+           transition-colors;
+  }
+
+  .profile-nav-link {
+    @apply text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900;
+  }
+
+  /* Color is not the only cue: a bottom bar on phones, a left bar from md. */
+  .profile-nav-link-active {
+    @apply rounded-b-none border-b-2 border-accent-600 bg-accent-50 text-accent-700
+           md:rounded-md md:rounded-l-none md:border-b-0 md:border-l-2;
   }
 
   /* --- Ratings: the visual anchor on rows and detail headers ------------- */
@@ -311,6 +334,164 @@
   .htmx-request .htmx-indicator,
   .htmx-indicator.htmx-request {
     @apply visible opacity-100;
+  }
+}
+
+
+/* ==========================================================================
+   Club directory
+   Clubs are browsed by category, not ranked by rating, so the Clubs tab needs
+   three things the course and professor rows do not: a monogram tile, a card,
+   and a category filter. Everything is built from the tokens above — nothing
+   here introduces a colour.
+   ========================================================================== */
+@layer components {
+
+  /* --- Monogram: stands in for a logo ----------------------------------- */
+  /* Club logos are not shown (several carry the college's own marks), so each
+     club gets its initials on one of four tiles. The tone is decoration: it
+     breaks up a grid of a hundred cards and means nothing about the club. */
+  .club-mark {
+    @apply flex h-11 w-11 shrink-0 select-none items-center justify-center rounded-md border
+           font-mono text-meta font-semibold;
+  }
+
+  .club-mark-lg {
+    @apply h-16 w-16 rounded-lg text-h3;
+  }
+
+  .club-mark-1 { @apply border-transparent bg-accent-600 text-white; }
+  .club-mark-2 { @apply border-accent-200 bg-accent-50 text-accent-800; }
+  .club-mark-3 { @apply border-transparent bg-neutral-900 text-white; }
+  .club-mark-4 { @apply border-neutral-300 bg-neutral-100 text-neutral-800; }
+
+  /* --- Avatar: a student's initials ------------------------------------ */
+  /* Photo uploads don't exist yet, so a student's picture is their initials
+     on one of the same four tones the club tiles use — round, so a person
+     never reads as a club. The tone is decoration and means nothing. */
+  .avatar {
+    @apply inline-flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-full
+           border font-mono text-meta font-semibold;
+  }
+
+  .avatar-lg { @apply h-16 w-16 text-h3; }
+
+  .avatar-1 { @apply border-transparent bg-accent-600 text-white; }
+  .avatar-2 { @apply border-accent-200 bg-accent-50 text-accent-800; }
+  .avatar-3 { @apply border-transparent bg-neutral-900 text-white; }
+  .avatar-4 { @apply border-neutral-300 bg-neutral-100 text-neutral-800; }
+
+  /* --- Card: the unit of the club grid ---------------------------------- */
+  .club-card {
+    @apply flex w-full flex-col rounded-md border border-neutral-200 bg-white p-4
+           transition-[border-color,box-shadow] duration-150
+           hover:border-accent-600 hover:shadow-md;
+  }
+
+  .club-card-name {
+    @apply line-clamp-2 font-medium text-neutral-900 transition-colors duration-150;
+  }
+
+  .club-card:hover .club-card-name {
+    @apply text-accent-700;
+  }
+
+  .club-card-summary {
+    @apply mt-3 line-clamp-3 text-meta text-neutral-600;
+  }
+
+  /* Pinned to the bottom so the footers line up across a row of cards. */
+  .club-card-foot {
+    @apply mt-auto flex items-center justify-between gap-3 pt-4 text-meta text-neutral-500;
+  }
+
+  .club-card-go {
+    @apply shrink-0 font-medium text-neutral-400 transition-colors duration-150;
+  }
+
+  .club-card:hover .club-card-go {
+    @apply text-accent-700;
+  }
+
+  /* --- Filter form ------------------------------------------------------- */
+  /* Search box plus categories. From lg up it is a sticky rail beside the grid,
+     and it scrolls on its own when the window is too short to show every
+     category. The 4px of padding, cancelled by the negative margin, is room
+     for focus rings — a scroll container clips anything drawn outside it. */
+  .club-filter {
+    @apply mb-5 lg:sticky lg:top-20 lg:-m-1 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:p-1;
+    scrollbar-width: thin;
+  }
+
+  /* --- Category filter --------------------------------------------------- */
+  /* One radio group, three layouts: a sideways chip scroller on phones, which
+     bleeds to the screen edge so a cut-off chip shows there is more; wrapped
+     chips on tablets; and a rail beside the grid from lg up. Radios, because
+     they are keyboard-operable and announce their state without any script. */
+  .club-filter-list {
+    @apply -mx-4 flex gap-2 overflow-x-auto px-4 py-1
+           sm:mx-0 sm:flex-wrap sm:overflow-visible sm:p-0
+           lg:flex-col lg:flex-nowrap lg:gap-0.5;
+    scrollbar-width: none;
+  }
+
+  .club-filter-item {
+    @apply relative shrink-0;
+  }
+
+  .club-filter-option {
+    @apply flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border
+           border-neutral-300 bg-white px-3 py-2 text-meta font-medium text-neutral-700
+           transition-colors duration-100
+           hover:border-neutral-400 hover:bg-neutral-50
+           lg:justify-between lg:rounded-md lg:border-transparent lg:bg-transparent lg:py-1.5
+           lg:text-body lg:font-normal lg:hover:border-transparent lg:hover:bg-neutral-100;
+  }
+
+  .club-filter-count {
+    @apply font-mono text-meta tabular-nums text-neutral-500;
+  }
+
+  /* Selected: a solid fill on the chip, and on the rail a tint plus a bar down
+     the left edge — so the selection is never carried by hue alone. */
+  .club-filter-input:checked + .club-filter-option {
+    @apply border-accent-600 bg-accent-600 text-white
+           hover:border-accent-700 hover:bg-accent-700
+           lg:border-transparent lg:bg-accent-50 lg:font-medium lg:text-accent-800
+           lg:shadow-[inset_2px_0_0_var(--color-accent-600)]
+           lg:hover:border-transparent lg:hover:bg-accent-50;
+  }
+
+  .club-filter-input:checked + .club-filter-option .club-filter-count {
+    @apply text-accent-100 lg:text-accent-700;
+  }
+
+  /* The radio itself is visually hidden, so its label carries the focus ring. */
+  .club-filter-input:focus-visible + .club-filter-option {
+    @apply outline-2 outline-offset-2 outline-accent-600;
+  }
+
+  /* --- Results region ---------------------------------------------------- */
+  /* Dims while a search is in flight; htmx adds .htmx-request via hx-indicator.
+     The scroll margin is for static/js/ui.js, which scrolls a new set of results
+     back into view: it has to stop below the 56px sticky header, not under it. */
+  .club-results {
+    @apply min-w-0 scroll-mt-20 transition-opacity duration-150;
+  }
+
+  .club-results.htmx-request {
+    @apply opacity-50;
+  }
+
+  /* --- A club's own About text ------------------------------------------ */
+  /* Rendered by |urlize|linebreaks: paragraphs and bare links, nothing else. */
+  .club-prose {
+    @apply space-y-3 text-neutral-700;
+    overflow-wrap: anywhere;
+  }
+
+  .club-prose a {
+    @apply rounded-sm text-accent-700 underline hover:text-accent-800;
   }
 }
 
@@ -443,17 +624,86 @@
     @apply outline-accent-300;
   }
 
-  /* --- Cursor follower --------------------------------------------------- */
-  /* Decorative only. The system cursor is never hidden, and the follower is
-     not created at all on touch devices or with reduced motion. */
-  .cursor-follower {
-    @apply pointer-events-none fixed left-0 top-0 z-50 h-8 w-8 rounded-full border
-           border-accent-300 bg-accent-300/0 opacity-0 transition-colors duration-500;
-    transform: translate3d(-100px, -100px, 0);
+  /* --- Cursor watercolor ------------------------------------------------- */
+  /* A broad, airy watercolor wash that drifts after the mouse like silk.
+     Three soft blobs of deep green follow at different speeds, so
+     they trail and overlap like wet paint. Each blob also breathes on an 8s
+     cloudlike loop of its own, animating only transform and opacity.
+     Decorative only: it never takes clicks, the system cursor stays visible,
+     and "screen" blending tints the dark page while white text stays white.
+     cursor.js adds it for mouse users only; touch and reduced motion never
+     get it. */
+  .cursor-aura {
+    @apply pointer-events-none fixed inset-0 z-30 overflow-hidden opacity-0;
+    mix-blend-mode: screen;
+    will-change: opacity;
   }
 
-  .cursor-follower.is-engaged {
-    @apply bg-accent-300/20;
+  .cursor-wash {
+    @apply absolute left-0 top-0;
+    width: clamp(21rem, 47vmin, 37rem);
+    aspect-ratio: 1.35;
+    will-change: transform;
+  }
+
+  .cursor-wash-shape {
+    @apply absolute inset-0;
+    filter: blur(38px);
+    animation: wash-drift-a 8s ease-in-out infinite;
+  }
+
+  /* Uneven corners make each blob a pool of paint rather than a circle. */
+  .cursor-wash-a .cursor-wash-shape {
+    border-radius: 58% 42% 55% 45% / 46% 60% 40% 54%;
+    background:
+      radial-gradient(ellipse at 38% 40%, color-mix(in srgb, var(--color-accent-400) 95%, transparent) 0%, transparent 64%),
+      radial-gradient(ellipse at 70% 65%, color-mix(in srgb, var(--color-accent-600) 90%, transparent) 0%, transparent 62%);
+  }
+
+  .cursor-wash-b {
+    width: clamp(18rem, 39vmin, 31rem);
+  }
+
+  .cursor-wash-b .cursor-wash-shape {
+    border-radius: 44% 56% 38% 62% / 58% 44% 56% 42%;
+    background:
+      radial-gradient(ellipse at 55% 45%, color-mix(in srgb, #2f8f6a 90%, transparent) 0%, transparent 62%),
+      radial-gradient(ellipse at 30% 70%, color-mix(in srgb, var(--color-accent-500) 80%, transparent) 0%, transparent 60%);
+    animation-name: wash-drift-b;
+    animation-delay: -2.7s;
+  }
+
+  .cursor-wash-c {
+    width: clamp(15rem, 32vmin, 26rem);
+  }
+
+  .cursor-wash-c .cursor-wash-shape {
+    border-radius: 62% 38% 48% 52% / 40% 58% 42% 60%;
+    background:
+      radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--color-accent-300) 75%, transparent) 0%, transparent 66%);
+    animation-name: wash-drift-c;
+    animation-delay: -5.3s;
+  }
+
+  @keyframes wash-drift-a {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1); opacity: 0.50; }
+    33% { transform: translate3d(4%, -3%, 0) rotate(14deg) scale(1.08, 0.94); opacity: 0.37; }
+    66% { transform: translate3d(-3%, 4%, 0) rotate(-10deg) scale(0.95, 1.07); opacity: 0.45; }
+  }
+
+  @keyframes wash-drift-b {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.04, 0.96); opacity: 0.32; }
+    50% { transform: translate3d(-5%, -4%, 0) rotate(-22deg) scale(0.94, 1.1); opacity: 0.46; }
+  }
+
+  @keyframes wash-drift-c {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.96); opacity: 0.27; }
+    50% { transform: translate3d(5%, 3%, 0) rotate(18deg) scale(1.12); opacity: 0.40; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-aura { display: none; }
+    .cursor-wash-shape { animation: none; }
   }
 
   /* --- Feature strip ----------------------------------------------------- */
@@ -464,6 +714,7 @@
     @apply relative;
   }
 
+  /* strip.js sets the exact height (travel + one screen); this is the fallback. */
   html.strip-pinned .strip-stage {
     height: 320svh;
   }
@@ -687,5 +938,420 @@
 
   html.motion-ready [data-line] {
     transform: translateY(110%);
+  }
+}
+
+/* ==========================================================================
+   Landing page: the galaxy, the drum roll, and the impact flash
+   Added on top of the landing page above. Scroll-driven pieces only grow tall
+   (and so pin) when JavaScript adds .galaxy-pinned / .roll-pinned; without it
+   each section is one screen and everything is visible. Reduced motion stops
+   every animation here.
+   ========================================================================== */
+@layer components {
+  /* --- Galaxy hero ------------------------------------------------------- */
+  .galaxy-stage {
+    @apply relative w-full;
+    height: 100svh;
+    --fly: 0;
+  }
+
+  /* Taller than the screen so the dive into the core has room to play out. */
+  .galaxy-stage.galaxy-pinned { height: 320svh; }
+
+  .galaxy-sticky {
+    @apply sticky top-0 flex h-svh w-full items-center justify-center overflow-hidden;
+    background:
+      radial-gradient(circle at 50% 62%,
+        color-mix(in srgb, var(--color-accent-300) 22%, transparent) 0%,
+        color-mix(in srgb, var(--color-accent-600) 14%, transparent) 30%, transparent 62%),
+      var(--color-neutral-950);
+  }
+
+  /* Blend into the page below as the dive finishes. */
+  .galaxy-sticky::after {
+    content: "";
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-1/3;
+    background: linear-gradient(to bottom, transparent, var(--color-neutral-950));
+    opacity: calc(0.35 + var(--fly) * 0.65);
+  }
+
+  .galaxy-mount { @apply absolute inset-0; }
+
+  .galaxy-canvas {
+    @apply block h-full w-full cursor-grab active:cursor-grabbing;
+    opacity: 0;
+    transition: opacity 1.4s var(--ease-soft);
+  }
+
+  .galaxy-ready .galaxy-canvas { opacity: 1; }
+
+  /* Lets the galaxy be dragged through the text; the button opts back in. */
+  .galaxy-overlay {
+    @apply pointer-events-none relative z-10 flex flex-col items-center px-5 text-center;
+    opacity: clamp(0, calc(1 - var(--fly) * 1.8), 1);
+    transform: scale(calc(1 + var(--fly) * 0.6));
+  }
+
+  /* A soft dark pool behind the text so it reads over the bright core. */
+  .galaxy-overlay::before {
+    content: "";
+    @apply pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[150%] w-[130%] -translate-x-1/2 -translate-y-1/2;
+    background: radial-gradient(ellipse at center,
+      color-mix(in srgb, var(--color-neutral-950) 70%, transparent) 0%,
+      color-mix(in srgb, var(--color-neutral-950) 40%, transparent) 40%, transparent 68%);
+  }
+
+  .galaxy-title {
+    @apply mt-4 text-display font-semibold tracking-[-0.045em] text-white;
+    text-shadow: 0 0 60px color-mix(in srgb, var(--color-accent-300) 35%, transparent),
+                 0 0 120px color-mix(in srgb, var(--color-accent-600) 30%, transparent);
+  }
+
+  .galaxy-subline { @apply mt-6 max-w-xl text-lede text-neutral-300; }
+  .galaxy-cta { @apply pointer-events-auto mt-10; }
+  .galaxy-hint { @apply mt-5 font-mono text-meta uppercase tracking-[0.2em] text-neutral-500; }
+
+  /* Scroll hint shaped like a mouse, its wheel rolling downward. */
+  .mouse-cue {
+    @apply pointer-events-none absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center
+           gap-2 font-mono text-meta uppercase tracking-[0.25em] text-neutral-400;
+    opacity: clamp(0, calc(1 - var(--fly) * 4), 1);
+  }
+
+  .mouse-cue-body {
+    @apply relative block h-9 w-6 rounded-full border-2 border-neutral-400;
+  }
+
+  .mouse-cue-wheel {
+    @apply absolute left-1/2 top-1.5 block h-2 w-1 -translate-x-1/2 rounded-full bg-neutral-300;
+    animation: mouse-wheel 1.8s var(--ease-soft) infinite;
+  }
+
+  @keyframes mouse-wheel {
+    0% { opacity: 0; transform: translate(-50%, -2px); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, 12px); }
+  }
+
+  /* --- Drum roll ---------------------------------------------------------- */
+  .roll-stage { @apply relative w-full; }
+  .roll-stage.roll-pinned { height: 320svh; }
+
+  .roll-sticky {
+    @apply sticky top-0 flex min-h-svh w-full items-center overflow-hidden px-5 py-24 sm:px-10;
+  }
+
+  .roll-words {
+    @apply mt-6 flex flex-col items-center font-semibold tracking-[-0.04em] text-white;
+    /* Scales with height too, so four lines and the subline fit short screens. */
+    font-size: clamp(2.5rem, min(11vw, 12svh), 9rem);
+    line-height: 0.95;
+    perspective: 900px;
+  }
+
+  .roll-word {
+    @apply block will-change-transform;
+    transform-origin: 50% 50% -0.5em; /* turn like the face of a drum */
+    backface-visibility: hidden;
+  }
+
+  .roll-word-accent { @apply text-accent-300; }
+  .roll-word-soft { @apply text-accent-100; }
+
+  /* The span takes the scroll parallax (landing.js); the icon inside drifts,
+     so the two transforms stack instead of fighting. */
+  .roll-cap {
+    @apply pointer-events-none absolute block;
+    --drift-delay: 0s;
+  }
+
+  .roll-cap svg {
+    width: 100%;
+    height: 100%;
+    animation: cap-drift 7s ease-in-out var(--drift-delay) infinite alternate;
+  }
+
+  .roll-cap-1 { left: 8%;  top: 16%; width: 3.5rem; color: var(--color-accent-300); opacity: 0.7; }
+  .roll-cap-2 { right: 10%; top: 12%; width: 2.25rem; color: var(--color-accent-100); opacity: 0.6; --drift-delay: -2s; }
+  .roll-cap-3 { left: 18%; bottom: 14%; width: 2rem; color: var(--color-accent-300); opacity: 0.55; --drift-delay: -4s; }
+  .roll-cap-4 { right: 16%; bottom: 20%; width: 4rem; color: var(--color-accent-300); opacity: 0.5; --drift-delay: -1s; }
+  .roll-cap-5 { left: 4%;  top: 52%; width: 1.75rem; color: var(--color-accent-100); opacity: 0.5; --drift-delay: -3s; }
+  .roll-cap-6 { right: 4%; top: 46%; width: 2.5rem; color: var(--color-accent-300); opacity: 0.6; --drift-delay: -5s; }
+  .roll-cap-7 { left: 34%; top: 6%;  width: 1.5rem; color: var(--color-accent-300); opacity: 0.45; --drift-delay: -6s; }
+  .roll-cap-8 { right: 32%; bottom: 6%; width: 2.75rem; color: var(--color-accent-100); opacity: 0.55; --drift-delay: -2.5s; }
+
+  @keyframes cap-drift {
+    from { transform: translate3d(0, 0, 0) rotate(-8deg); }
+    to { transform: translate3d(14px, -22px, 0) rotate(10deg); }
+  }
+
+  /* --- Impact flash ------------------------------------------------------- */
+  .impact-flash {
+    @apply pointer-events-none absolute inset-0 z-0 opacity-0;
+    background: radial-gradient(circle at 50% 50%, var(--color-white) 0%,
+      color-mix(in srgb, var(--color-accent-200) 60%, transparent) 35%, transparent 75%);
+    mix-blend-mode: screen;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .galaxy-canvas { transition: none; }
+    .mouse-cue-wheel, .roll-cap svg { animation: none; }
+    .impact-flash { display: none; }
+  }
+}
+
+/* ==========================================================================
+   Starry frame and ticker: every page except the landing page.
+
+   The page content sits on a light "sheet"; the space around it shows the
+   landing page's night sky (CSS only, no WebGL). Unlayered on purpose, so
+   these beat the utility classes already on the body and the footer.
+   ========================================================================== */
+.frame {
+  background: var(--color-neutral-950);
+}
+
+.star-frame {
+  display: none;
+}
+
+.frame .star-frame {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--color-accent-800) 75%, transparent) 0%, transparent 48%),
+    radial-gradient(ellipse at 90% 82%, color-mix(in srgb, var(--color-accent-900) 85%, transparent) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 8%, color-mix(in srgb, var(--color-accent-950) 90%, transparent) 0%, transparent 42%),
+    radial-gradient(ellipse at 8% 92%, color-mix(in srgb, var(--color-neutral-900) 90%, transparent) 0%, transparent 50%),
+    var(--color-neutral-950);
+}
+
+/* Two star layers tiled at different sizes, so the pattern never lines up. */
+.frame .star-frame::before,
+.frame .star-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
+.frame .star-frame::before {
+  background-size: 260px 260px;
+  background-image:
+    radial-gradient(1.3px 1.3px at 24px 38px, rgb(255 255 255 / 0.85) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 118px 92px, rgb(255 255 255 / 0.6) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 201px 24px, rgb(255 255 255 / 0.7) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 64px 171px, rgb(163 215 184 / 0.8) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 176px 205px, rgb(255 255 255 / 0.55) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 236px 138px, rgb(255 255 255 / 0.75) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 141px 244px, rgb(255 255 255 / 0.5) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 12px 118px, rgb(163 215 184 / 0.6) 50%, transparent 51%);
+}
+
+.frame .star-frame::after {
+  background-size: 410px 410px;
+  background-image:
+    radial-gradient(2.2px 2.2px at 72px 61px, rgb(255 255 255 / 0.95) 50%, transparent 51%),
+    radial-gradient(1.9px 1.9px at 311px 129px, rgb(163 215 184 / 0.95) 50%, transparent 51%),
+    radial-gradient(2.2px 2.2px at 188px 297px, rgb(255 255 255 / 0.9) 50%, transparent 51%),
+    radial-gradient(1.7px 1.7px at 362px 371px, rgb(255 255 255 / 0.85) 50%, transparent 51%),
+    radial-gradient(1.9px 1.9px at 39px 352px, rgb(255 255 255 / 0.8) 50%, transparent 51%);
+  animation: star-twinkle 7s ease-in-out infinite alternate;
+}
+
+/* The cursor's light (frame-cursor.js), layered between the sky and the stars. */
+.frame .frame-wash-b {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 84% 22%, color-mix(in srgb, var(--color-accent-700) 70%, transparent) 0%, transparent 52%),
+    radial-gradient(ellipse at 14% 86%, color-mix(in srgb, var(--color-accent-900) 90%, transparent) 0%, transparent 58%);
+  will-change: opacity;
+}
+
+.frame .frame-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 9999px;
+  opacity: 0.32;
+  background: radial-gradient(circle, var(--color-accent-600) 0%, transparent 62%);
+  transform: translate3d(50vw, 50vh, 0) translate(-50%, -50%);
+  will-change: transform;
+}
+
+/* Touch screens have no cursor to follow: the glow drifts on its own. */
+.frame .star-frame.is-drifting .frame-glow {
+  animation: frame-glow-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes frame-glow-drift {
+  from { transform: translate3d(30vw, 25vh, 0) translate(-50%, -50%); }
+  to { transform: translate3d(70vw, 70vh, 0) translate(-50%, -50%); }
+}
+
+.frame .frame-aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 1.2s ease;
+}
+
+.frame .frame-aura.is-active {
+  opacity: 1;
+}
+
+@keyframes star-twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+.frame .frame-sheet {
+  position: relative;
+  z-index: 10;
+  background: var(--color-neutral-50);
+}
+
+@media (min-width: 640px) {
+  .frame .frame-sheet {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-radius: 1rem;
+    box-shadow:
+      0 30px 80px -24px rgb(0 0 0 / 0.65),
+      0 0 0 1px color-mix(in srgb, var(--color-accent-400) 22%, transparent);
+  }
+}
+
+.frame .site-footer {
+  position: relative;
+  z-index: 10;
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.08);
+}
+
+.frame .site-footer,
+.frame .site-footer > div {
+  color: var(--color-neutral-400);
+}
+
+.frame .site-footer a:hover {
+  color: var(--color-white);
+}
+
+/* --- Ticker ---------------------------------------------------------------- */
+.ticker {
+  position: relative;
+  z-index: 20;
+  overflow: hidden;
+  background: var(--color-neutral-950);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent-500) 35%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--color-neutral-300);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll var(--ticker-seconds, 60s) linear infinite;
+}
+
+/* Stop while someone is reading or clicking. */
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+
+/* A paused ticker can leave its first links off the left edge. Put the list
+   back at the start for keyboard users, so the focused link is on screen. */
+.ticker:has(:focus-visible) .ticker-track {
+  animation: none;
+}
+
+.ticker-list {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+  margin: 0;
+  padding: 0.45rem 2.25rem 0.45rem 0;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.ticker-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  gap: 0.45rem;
+  border-radius: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ticker-link:hover .ticker-symbol {
+  text-decoration: underline;
+}
+
+.ticker-link:focus-visible {
+  outline: 2px solid var(--color-accent-300);
+  outline-offset: 2px;
+}
+
+.ticker-symbol {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-white);
+}
+
+.ticker-up {
+  color: var(--color-accent-300);
+}
+
+.ticker-down {
+  color: #f87171;
+}
+
+.ticker-flat {
+  color: var(--color-neutral-500);
+}
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker {
+    overflow-x: auto;
+  }
+
+  .ticker-track {
+    animation: none;
+  }
+
+  .ticker-list[aria-hidden="true"] {
+    display: none;
+  }
+
+  .frame .star-frame::after,
+  .frame .star-frame.is-drifting .frame-glow {
+    animation: none;
+  }
+
+  .frame .frame-aura {
+    display: none;
   }
 }

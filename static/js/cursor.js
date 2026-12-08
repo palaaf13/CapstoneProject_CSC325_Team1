@@ -1,11 +1,13 @@
-// The cursor paints the page: a trailing green ring, a glow that follows it,
-// gradient washes that shift as it crosses the screen, and a flashlight that
-// brightens the hero's wall of course codes beneath it.
+// The cursor paints the page: a broad watercolor wash that drifts after it
+// like silk, background gradients that change as it crosses the screen, and a
+// flashlight that brightens the hero's wall of course codes beneath it.
 //
-// Performance: glow, ring and washes move only with transform and opacity,
-// which composite without repainting. The flashlight is the one repaint, and
-// it is confined to the hero's code wall.
+// Performance: the watercolor and background move only with transform and
+// opacity, which composite without repainting. Each wash's 8s cloudlike drift
+// is a CSS animation, so it keeps moving while the mouse is still. The flashlight is the
+// one repaint, and it is confined to the hero's code wall.
 //
+// Decorative only: nothing here takes clicks or hides the system cursor.
 // Touch devices get a slow ambient drift instead. Reduced motion gets a still,
 // centred background and none of this.
 (function () {
@@ -36,18 +38,39 @@
     return;
   }
 
-  // ── The green ring ───────────────────────────────────────────────────────
-  var ring = document.createElement("div");
-  ring.className = "cursor-follower";
-  ring.setAttribute("aria-hidden", "true");
-  document.body.appendChild(ring);
+  // ── The watercolor ───────────────────────────────────────────────────────
+  // Three soft pools of deep green. Each trails the mouse at its own pace (the
+  // last is the laziest), so they stretch apart while it moves and settle
+  // back together, overlapping, when it stops.
+  var aura = document.createElement("div");
+  aura.className = "cursor-aura";
+  aura.setAttribute("aria-hidden", "true");
+  var washes = [
+    { name: "a", lag: 1.1, offset: [0, 0] },
+    { name: "b", lag: 1.9, offset: [-48, 32] },
+    { name: "c", lag: 2.8, offset: [56, -24] },
+  ].map(function (spec) {
+    var wash = document.createElement("div");
+    wash.className = "cursor-wash cursor-wash-" + spec.name;
+    var shape = document.createElement("div");
+    shape.className = "cursor-wash-shape";
+    wash.appendChild(shape);
+    aura.appendChild(wash);
+    gsap.set(wash, {
+      xPercent: -50,
+      yPercent: -50,
+      x: window.innerWidth / 2 + spec.offset[0],
+      y: window.innerHeight / 2 + spec.offset[1],
+    });
+    return {
+      el: wash,
+      offset: spec.offset,
+      x: gsap.quickTo(wash, "x", { duration: spec.lag, ease: "sine.out" }),
+      y: gsap.quickTo(wash, "y", { duration: spec.lag, ease: "sine.out" }),
+    };
+  });
+  document.body.appendChild(aura);
 
-  var ringX = gsap.quickTo(ring, "x", { duration: 0.8, ease: "power3.out" });
-  var ringY = gsap.quickTo(ring, "y", { duration: 0.8, ease: "power3.out" });
-
-  // The glow trails further behind than the ring, so the light feels heavy.
-  var glowX = gsap.quickTo(glow, "x", { duration: 2.2, ease: "power3.out" });
-  var glowY = gsap.quickTo(glow, "y", { duration: 2.2, ease: "power3.out" });
   var washMix = gsap.quickTo(washB, "opacity", { duration: 2.4, ease: "power2.out" });
 
   // ── The flashlight over the hero's code wall ─────────────────────────────
@@ -63,12 +86,11 @@
     var x = event.clientX;
     var y = event.clientY;
 
-    gsap.to(ring, { opacity: 1, duration: 0.6, overwrite: "auto" });
-    ringX(x - 16);
-    ringY(y - 16);
-
-    glowX(x);
-    glowY(y);
+    gsap.to(aura, { opacity: 1, duration: 1.2, overwrite: "auto" });
+    washes.forEach(function (wash) {
+      wash.x(x + wash.offset[0]);
+      wash.y(y + wash.offset[1]);
+    });
     // Left edge shows the first gradient, right edge the second.
     washMix(Math.min(Math.max(x / window.innerWidth, 0), 1));
 
@@ -88,21 +110,20 @@
   });
 
   document.addEventListener("pointerleave", function () {
-    gsap.to(ring, { opacity: 0, duration: 0.6 });
+    gsap.to(aura, { opacity: 0, duration: 1.2 });
   });
 
-  // ── Engage: anything you can act on pulls the light in ───────────────────
+  // ── Engage: anything you can act on lets the colour bloom a little ──────
+  var washEls = washes.map(function (wash) {
+    return wash.el;
+  });
   document.querySelectorAll("a, button, .pillar, [data-rambo]").forEach(function (el) {
     var isRambo = el.hasAttribute("data-rambo");
     el.addEventListener("pointerenter", function () {
-      ring.classList.add("is-engaged");
-      gsap.to(ring, { scale: isRambo ? 2.6 : 1.8, duration: 0.6, ease: "power3.out" });
-      gsap.to(glow, { scale: isRambo ? 1.35 : 1.12, opacity: isRambo ? 0.6 : 0.45, duration: 1.4, ease: "power2.out" });
+      gsap.to(washEls, { scale: isRambo ? 1.2 : 1.08, duration: 1.4, ease: "sine.out" });
     });
     el.addEventListener("pointerleave", function () {
-      ring.classList.remove("is-engaged");
-      gsap.to(ring, { scale: 1, duration: 0.6, ease: "power3.out" });
-      gsap.to(glow, { scale: 1, opacity: 0.35, duration: 1.6, ease: "power2.out" });
+      gsap.to(washEls, { scale: 1, duration: 1.8, ease: "sine.out" });
     });
   });
 

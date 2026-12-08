@@ -27,3 +27,98 @@ Any test that touches the database needs the mark. Note that this now includes
 view tests for pages that only *read* — the catalog directories query on every
 request.
 """
+
+import anthropic
+import pytest
+from django.utils.text import slugify
+
+from apps.catalog.models import (
+    Course,
+    CourseRatingSummary,
+    Professor,
+    ProfessorRatingSummary,
+)
+
+
+class _NoRealAnthropicClient:
+    def __init__(self, *args, **kwargs):
+        raise AssertionError(
+            "A unit test tried to create a real Anthropic client. Unit tests must use a "
+            "mocked AI response; the real API is only called by the eval suite (evals/)."
+        )
+
+
+@pytest.fixture(autouse=True)
+def fresh_cache():
+    """Django's cache is in-process memory: clear it so one test's cached ticker
+    or sign-in lockout can't leak into the next."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()
+
+
+@pytest.fixture(autouse=True)
+def no_real_ai(settings, monkeypatch):
+    """Every test runs with AI calls impossible: no key, and constructing a real
+    client fails the test. Tests that exercise the AI pass in a fake client."""
+    settings.ANTHROPIC_API_KEY = ""
+    monkeypatch.setattr(anthropic, "Anthropic", _NoRealAnthropicClient)
+
+
+@pytest.fixture
+def make_course():
+    def _make(code="TST 101", title="Test Course", department="Testing", credits=3, **kwargs):
+        summary = kwargs.pop("rating_summary", None)
+        if summary is None:
+            summary = CourseRatingSummary(
+                avg_difficulty=kwargs.pop("difficulty", None),
+                avg_workload=kwargs.pop("workload", None),
+                avg_usefulness=kwargs.pop("usefulness", None),
+                count=kwargs.pop("count", 0),
+            )
+        return Course.objects.create(
+            code=code,
+            title=title,
+            department=department,
+            credits=credits,
+            rating_summary=summary,
+            **kwargs,
+        )
+
+    return _make
+
+
+@pytest.fixture
+def make_professor():
+    def _make(first_name="Ada", last_name="Lovelace", department="Testing", **kwargs):
+        kwargs.setdefault("slug", slugify(f"{first_name} {last_name}"))
+        summary = kwargs.pop("rating_summary", None)
+        if summary is None:
+            clarity = kwargs.pop("clarity", None)
+            helpfulness = kwargs.pop("helpfulness", None)
+            fairness = kwargs.pop("fairness", None)
+            count = kwargs.pop("count", 0)
+            overall = ProfessorRatingSummary.compute_overall(clarity, helpfulness, fairness)
+            summary = ProfessorRatingSummary(
+                avg_clarity=clarity,
+                avg_helpfulness=helpfulness,
+                avg_fairness=fairness,
+                avg_overall=overall,
+                count=count,
+                source=kwargs.pop(
+                    "source",
+                    ProfessorRatingSummary.SOURCE_RAMHUB if count else "",
+                ),
+                rank_score=ProfessorRatingSummary.compute_rank_score(overall, count),
+            )
+        return Professor.objects.create(
+            first_name=first_name,
+            last_name=last_name,
+            department=department,
+            rating_summary=summary,
+            **kwargs,
+        )
+
+    return _make

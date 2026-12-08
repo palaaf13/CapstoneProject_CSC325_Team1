@@ -1,0 +1,29 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Sign in · RamHub{% endblock %}
+
+{% block panel %}
+  <h1 id="auth-title">Welcome to<br><span>RamHub<span class="rh-punct">.</span></span></h1>
+  <p class="rh-tagline">Your campus, one click away.</p>
+
+  <form method="post" class="rh-fields" novalidate>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+    {% if form.non_field_errors %}
+      <div class="rh-alert" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% include "accounts/partials/auth_field.html" with field=form.email %}
+    {% url 'password_reset' as reset_url %}
+    {% include "accounts/partials/auth_field.html" with field=form.password link_url=reset_url link_text="Forgot password?" %}
+
+    <button type="submit" class="rh-sign-in">Sign In</button>
+  </form>
+
+  <p class="rh-account-prompt">
+    New to RamHub? <a class="rh-text-link" href="{% url 'register' %}">Create New Account</a>
+  </p>
+{% endblock %}
