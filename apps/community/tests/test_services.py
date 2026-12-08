@@ -62,6 +62,16 @@ def test_votes_set_change_and_clear_the_score(make_post, make_user):
     assert Post.objects.get(pk=post.pk).score == 0
 
 
+def test_a_new_post_starts_upvoted_by_its_author(make_user):
+    author = make_user("author")
+    post = services.create_post(author=author, kind="question", title="Hi", body="", tags=[])
+
+    assert Post.objects.get(pk=post.pk).score == 1
+    assert services.votes_by(author, [post]) == {post.pk: 1}  # their arrow shows as pressed
+    # It is an ordinary vote: the author can take it back.
+    assert services.cast_vote(author, post, 0) == 0
+
+
 def test_votes_by_returns_only_this_users_votes(make_post, make_user):
     post, me, other = make_post(), make_user("me"), make_user("other")
     services.cast_vote(other, post, -1)
@@ -115,3 +125,9 @@ def test_strangers_cannot_remove_someone_elses_comment(make_post, make_user):
     comment = services.add_comment(make_user("writer"), post, "Mine")
     with pytest.raises(PermissionDenied):
         services.remove_comment(make_user("stranger"), post, str(comment.comment_id))
+
+
+def test_display_name_prefers_the_profile_display_name(make_user):
+    assert services.display_name(make_user("ramfan45", display_name="Ram")) == "Ram"
+    assert services.display_name(make_user("ramfan46")) == "ramfan46"
+    assert services.display_name(None) == "A former student"

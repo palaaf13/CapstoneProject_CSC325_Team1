@@ -50,6 +50,16 @@ The moderator strip at the bottom shows only for MODERATOR and ADMIN
 
       {# Account #}
       {% if user.is_authenticated %}
+        <a href="{% url 'notifications:inbox' %}" class="btn-ghost relative shrink-0"
+           {% if request.resolver_match.view_name == 'notifications:inbox' %}aria-current="page"{% endif %}>
+          {% include "partials/icons/bell.html" %}
+          {% if notification_count %}
+            <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-600 px-1 text-meta font-bold leading-none text-white" aria-hidden="true">{% if notification_count > 9 %}9+{% else %}{{ notification_count }}{% endif %}</span>
+            <span class="sr-only">Notifications, {{ notification_count }} new</span>
+          {% else %}
+            <span class="sr-only">Notifications</span>
+          {% endif %}
+        </a>
         <a href="{% url 'profile' %}" class="btn-secondary hidden shrink-0 md:inline-flex">
           {% include "partials/icons/user.html" %}
           <span>Profile</span>
@@ -131,7 +141,7 @@ The moderator strip at the bottom shows only for MODERATOR and ADMIN
       <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-1 text-meta sm:px-6">
         <span class="text-neutral-500">Moderator tools</span>
         <span aria-hidden="true" class="text-neutral-400">&middot;</span>
-        <a href="{% url 'moderation:queue' %}" class="rounded-sm font-medium text-accent-700 hover:underline"
+        <a href="{% url 'moderation:queue' %}" class="tap rounded-sm font-medium text-accent-700 hover:underline"
            {% if request.resolver_match.view_name == 'moderation:queue' %}aria-current="page"{% endif %}>Moderation queue</a>
       </div>
     </nav>

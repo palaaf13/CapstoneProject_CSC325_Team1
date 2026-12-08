@@ -5,7 +5,7 @@
 
 {% block content %}
   <nav aria-label="Breadcrumb" class="mb-3 text-meta">
-    <a href="{% url 'catalog:professors' %}" class="rounded text-neutral-500 hover:text-neutral-900 hover:underline">
+    <a href="{% url 'catalog:professors' %}" class="tap rounded text-neutral-500 hover:text-neutral-900 hover:underline">
       &larr; All professors
     </a>
   </nav>
@@ -78,6 +78,8 @@
         </div>
         {% include "ratings/partials/comment_list.html" with comments=comments show_course=True empty_text="No written reviews on RamHub yet. Took a class with this instructor? Rate how they teach and leave a tip for the next student." %}
       </section>
+
+      {% include "community/partials/entity_threads.html" with name=professor.full_name hide="professor" empty_description="Ask what a class with this instructor is like, or share advice from one you took. Keep it to your own experience." %}
     </div>
 
     <aside class="space-y-6">
@@ -94,7 +96,7 @@
             <div class="flex gap-3 px-4 py-2.5">
               <dt class="w-20 shrink-0 text-meta text-neutral-500">Phone</dt>
               <dd class="min-w-0 flex-1 text-meta text-neutral-800">
-                <a href="tel:{{ professor.phone }}" class="rounded hover:text-accent-700 hover:underline">{{ professor.phone }}</a>
+                <a href="tel:{{ professor.phone }}" class="tap rounded hover:text-accent-700 hover:underline">{{ professor.phone }}</a>
               </dd>
             </div>
           {% endif %}
@@ -103,7 +105,7 @@
               <dt class="w-20 shrink-0 text-meta text-neutral-500">Faculty page</dt>
               <dd class="min-w-0 flex-1 text-meta">
                 <a href="{{ professor.profile_url }}" target="_blank" rel="noopener noreferrer"
-                   class="rounded text-accent-700 hover:underline">
+                   class="tap rounded text-accent-700 hover:underline">
                   farmingdale.edu<span class="sr-only"> (opens in a new tab)</span>
                 </a>
               </dd>
@@ -114,7 +116,7 @@
               <dt class="w-20 shrink-0 text-meta text-neutral-500">Department</dt>
               <dd class="min-w-0 flex-1 text-meta">
                 <a href="{{ professor.department_url }}" target="_blank" rel="noopener noreferrer"
-                   class="rounded text-accent-700 hover:underline">
+                   class="tap rounded text-accent-700 hover:underline">
                   {{ professor.department }}<span class="sr-only"> (opens in a new tab)</span>
                 </a>
               </dd>
