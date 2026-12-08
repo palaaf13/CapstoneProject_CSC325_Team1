@@ -6,8 +6,8 @@ add your own. Anyone can sign up with any email address, once they've confirmed 
 
 **Team 1, CSC 325:** Axel, Cole, Nick, Sara, Sinan, Shil. The original project proposal is in [docs/PROPOSAL.md](docs/PROPOSAL.md).
 
-Read [CLAUDE.md](CLAUDE.md) before contributing — it holds the architecture
-decisions, MongoDB constraints, and conventions this project is built on.
+Read [Architecture](#architecture) before contributing — it holds the layering
+rule, the MongoDB data rules, and the conventions this project is built on.
 
 ---
 
@@ -74,9 +74,6 @@ MongoDB is a document store, so the model design is not relational:
   `Professor.course_ids` hold each other's ids, resolved in a single query.
 - **Denormalized summaries.** Averages are stored and recomputed on write, never
   aggregated live on a list page.
-
-`CLAUDE.md` records the backend constraints that forced these choices, including
-several that fail silently rather than erroring.
 
 ### Request styles
 
@@ -492,6 +489,7 @@ built in sprint 1. RH-21 (real class-schedule data) stays on the board.
 
 | Story | What it does | Pull request | Acceptance tests |
 | --- | --- | --- | --- |
+| RH-12 Profile and settings | Profile sections, recent posts, privacy, password change, signing out other sessions, and deleting an account | [#41](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/41) | `apps/accounts/tests/test_account_settings.py` |
 | RH-13 Report content | A Report button on posts, comments and ratings | [#59](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/59) | `apps/moderation/tests/test_services.py`, `test_views.py` |
 | RH-14 Moderator queue | Moderators hide, restore or dismiss reported content; every action is logged | [#61](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/61) | `apps/moderation/tests/test_queue_services.py`, `test_queue_views.py` |
 | RH-32 Notifications | An alert when someone replies to your post, and reminders you set yourself | [#68](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/68) | `apps/notifications/tests/` |
@@ -504,9 +502,9 @@ came in through [#11](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/p
 Still on the board at the end of the project:
 
 - **RH-21, which professors teach each course.** It needs real class-schedule
-  data; an open pull request adds the course–professor links.
-- **RH-12, the profile rework, and RH-22, advice threads on course and
-  professor pages.** Both have open pull requests.
+  data; an open pull request ([#67](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/67)) adds the course–professor links.
+- **RH-22, advice threads on course and professor pages.** Its pull request
+  ([#56](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/56)) is approved and needs updating against `main` before it merges.
 - **RH-23, sharing class notes and files.** It needs a cloud storage account
   for uploads, which the team has not set up.
 - **RH-33, Canvas and Blackboard.** It needs access the college does not give
@@ -1003,8 +1001,9 @@ Four categories of automated test, plus the manual checks that cover what we do
 not yet automate. Everything runs with `pytest`, against a **real MongoDB** in a
 throwaway `test_` database — never a mock and never your development data.
 
-The suite has **906 cases** once the open RH-34 and RH-35 pull requests are
-merged. Files marked *RH-34* or *RH-35* arrive with those pull requests.
+The suite has **935 cases**: 930 pass, and 5 are expected failures until the
+Parking page's images are added. Files marked *RH-34* or *RH-35* came in with
+those stories in sprint 4.
 
 ### 1. Unit tests — one function or model at a time
 
@@ -1017,7 +1016,7 @@ directly in the test.
 | `apps/catalog/tests/test_models.py` | 13 | ObjectId primary keys, embedded summaries, the unique constraint on course code, the Bayesian ranking score |
 | `apps/ratings/tests/test_services.py` | 23 | Averages are recomputed on every rating, edit and removal; one rating per student |
 | `apps/ratings/tests/test_models.py` | 10 | Ratings as stored: score ranges and one rating per student |
-| `apps/community/tests/test_services.py` | 12 | Votes are recounted, never drifted; only authors edit; removal keeps the thread |
+| `apps/community/tests/test_services.py` | 13 | Votes are recounted, never drifted; only authors edit; removal keeps the thread |
 | `apps/community/tests/test_forms.py` | 8 | Tags are cleaned and capped; bad feed filters fall back to the default |
 | `apps/campus/tests/test_models.py` | 32 | The values the club pages show, worked out from each club |
 | `apps/campus/tests/test_services.py` | 12 | The club directory's category filter, its counts, and where each club's data came from |
@@ -1043,7 +1042,7 @@ database, and template rendering, using Django's test client.
 | `apps/catalog/tests/test_views.py` | 24 | Both directories render, search narrows results, bad query strings degrade instead of erroring, unknown records return 404 |
 | `apps/ratings/tests/test_rate_courses.py` | 14 | Signing in to rate a course, editing the rating, and the page's averages |
 | `apps/ratings/tests/test_rate_professors.py` | 10 | The same for professors |
-| `apps/community/tests/test_views.py` | 11 | The feed, sign-in gates, and the HTMX vote fragment |
+| `apps/community/tests/test_views.py` | 14 | The feed, sign-in gates, and the HTMX vote fragment |
 | `apps/community/tests/test_write_views.py` | 17 | *RH-34.* Editing and removing posts and comments, empty comments and bad votes |
 | `apps/campus/tests/test_views.py` | 32 | The club directory and club pages |
 | `apps/campus/tests/test_events.py` | 16 | Posting a club event, the events page, and the Google Calendar link |
@@ -1057,7 +1056,8 @@ database, and template rendering, using Django's test client.
 | `apps/accounts/tests/test_registration_email_failures.py` | 14 | Sign-up when the confirmation email can't be sent |
 | `apps/accounts/tests/test_sign_in.py` | 16 | Signing in with an email, signing out, and the per-IP lockout |
 | `apps/accounts/tests/test_password_reset.py` | 11 | Password reset by email, and its rate limit |
-| `apps/accounts/tests/test_profile.py` | 13 | A student sees and edits only their own profile |
+| `apps/accounts/tests/test_profile.py` | 18 | A student sees and edits only their own profile |
+| `apps/accounts/tests/test_account_settings.py` | 20 | Profile sections and recent posts, privacy, password change, signing out other sessions, deleting an account |
 | `apps/accounts/tests/test_account_pages_design.py` | 9 | The account pages use the shared login design |
 | `apps/moderation/tests/test_views.py` | 14 | The report form |
 | `apps/moderation/tests/test_queue_views.py` | 17 | The moderator queue is for moderators only, and its actions |
@@ -1158,7 +1158,7 @@ static/vendor/       htmx
 tests/               project-level tests; per-app tests live in apps/*/tests/
 ```
 
-Per CLAUDE.md, each app grows `views.py`, `urls.py`, `forms.py`,
+Each app grows `views.py`, `urls.py`, `forms.py`,
 `serializers.py`, `services.py`, `admin.py`, and `tests/` as it needs them.
 Business logic goes in `services.py`, never in a view or a template.
 
