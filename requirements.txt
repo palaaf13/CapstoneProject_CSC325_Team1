@@ -10,4 +10,4 @@ anthropic==2.8.0
 # Dev / CI
 pytest==9.1.1
 pytest-django==4.14.0
-ruff==0.16.6
+ruff==0.16.9
