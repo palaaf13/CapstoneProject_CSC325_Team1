@@ -31,3 +31,6 @@ static/css/site.css
 
 # Vercel CLI link (holds the org and project IDs)
 .vercel/
+
+# Local assistant notes, kept off GitHub
+CLAUDE.md
