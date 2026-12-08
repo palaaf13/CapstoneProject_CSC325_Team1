@@ -481,9 +481,11 @@ teammate, and passed the pipeline.
 | --- | --- | --- | --- | --- |
 | RH-19 Rate courses | Signed-in students rate difficulty, workload and usefulness once per course, with optional advice; the averages update | [#42](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/issues/42) | [#51](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/51) | `apps/ratings/tests/test_rate_courses.py` |
 | RH-20 Rate professors | Signed-in students rate clarity, helpfulness and fairness once per professor, with optional advice | [#43](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/issues/43) | [#52](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/52) | `apps/ratings/tests/test_rate_professors.py` |
+| RH-21 Who teaches each course | Commands that match the college's class schedule to our courses and professors, report anything ambiguous, and link both sides | [#48](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/issues/48) | [#67](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/67) | `apps/catalog/tests/test_audit_course_professors.py`, `test_import_course_professors.py` |
+| RH-22 Advice threads | Discussion threads on course and professor pages, started from the page and listed there, with a feed filter for each | [#47](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/issues/47) | [#56](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/56) | `apps/community/tests/test_course_threads.py`, `test_professor_threads.py` |
 
 The directories themselves (course and professor pages, search and sort) were
-built in sprint 1. RH-21 (real class-schedule data) stays on the board.
+built in sprint 1.
 
 **Sprint 4: Moderation, notifications and quality**
 
@@ -501,10 +503,6 @@ came in through [#11](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/p
 
 Still on the board at the end of the project:
 
-- **RH-21, which professors teach each course.** It needs real class-schedule
-  data; an open pull request ([#67](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/67)) adds the course–professor links.
-- **RH-22, advice threads on course and professor pages.** Its pull request
-  ([#56](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/56)) is approved and needs updating against `main` before it merges.
 - **RH-23, sharing class notes and files.** It needs a cloud storage account
   for uploads, which the team has not set up.
 - **RH-33, Canvas and Blackboard.** It needs access the college does not give
@@ -1001,9 +999,8 @@ Four categories of automated test, plus the manual checks that cover what we do
 not yet automate. Everything runs with `pytest`, against a **real MongoDB** in a
 throwaway `test_` database — never a mock and never your development data.
 
-The suite has **935 cases**: 930 pass, and 5 are expected failures until the
-Parking page's images are added. Files marked *RH-34* or *RH-35* came in with
-those stories in sprint 4.
+The suite has **975 cases**, and all of them pass. Files marked *RH-21*, *RH-22*, *RH-34* or *RH-35* came in with
+those stories.
 
 ### 1. Unit tests — one function or model at a time
 
@@ -1016,7 +1013,7 @@ directly in the test.
 | `apps/catalog/tests/test_models.py` | 13 | ObjectId primary keys, embedded summaries, the unique constraint on course code, the Bayesian ranking score |
 | `apps/ratings/tests/test_services.py` | 23 | Averages are recomputed on every rating, edit and removal; one rating per student |
 | `apps/ratings/tests/test_models.py` | 10 | Ratings as stored: score ranges and one rating per student |
-| `apps/community/tests/test_services.py` | 13 | Votes are recounted, never drifted; only authors edit; removal keeps the thread |
+| `apps/community/tests/test_services.py` | 14 | Votes are recounted, never drifted; only authors edit; removal keeps the thread |
 | `apps/community/tests/test_forms.py` | 8 | Tags are cleaned and capped; bad feed filters fall back to the default |
 | `apps/campus/tests/test_models.py` | 32 | The values the club pages show, worked out from each club |
 | `apps/campus/tests/test_services.py` | 12 | The club directory's category filter, its counts, and where each club's data came from |
@@ -1042,7 +1039,9 @@ database, and template rendering, using Django's test client.
 | `apps/catalog/tests/test_views.py` | 24 | Both directories render, search narrows results, bad query strings degrade instead of erroring, unknown records return 404 |
 | `apps/ratings/tests/test_rate_courses.py` | 14 | Signing in to rate a course, editing the rating, and the page's averages |
 | `apps/ratings/tests/test_rate_professors.py` | 10 | The same for professors |
-| `apps/community/tests/test_views.py` | 14 | The feed, sign-in gates, and the HTMX vote fragment |
+| `apps/community/tests/test_views.py` | 16 | The feed, sign-in gates, the HTMX vote fragment, and a post form whose type can be picked |
+| `apps/community/tests/test_course_threads.py` | 10 | *RH-22.* Threads on a course page: starting one needs sign-in, only visible threads are listed, the feed filters to one course |
+| `apps/community/tests/test_professor_threads.py` | 9 | *RH-22.* The same for professor pages, and an unknown professor falls back to the whole feed |
 | `apps/community/tests/test_write_views.py` | 17 | *RH-34.* Editing and removing posts and comments, empty comments and bad votes |
 | `apps/campus/tests/test_views.py` | 32 | The club directory and club pages |
 | `apps/campus/tests/test_events.py` | 16 | Posting a club event, the events page, and the Google Calendar link |
@@ -1085,6 +1084,8 @@ by tests rather than by memory.
 | `apps/campus/tests/test_import_clubs.py` | 36 | Club import never invents a meeting time, never imports a person, never duplicates |
 | `apps/campus/tests/test_club_export.py` | 8 | Guards on the committed RamCentral export file |
 | `apps/catalog/tests/test_seed_demo.py` | 5 | Running the full seed twice leaves identical data |
+| `apps/catalog/tests/test_audit_course_professors.py` | 8 | *RH-21.* The schedule audit skips headers and footers, matches courses exactly, and reports unmatched or ambiguous rows instead of guessing |
+| `apps/catalog/tests/test_import_course_professors.py` | 10 | *RH-21.* A dry run changes nothing, links are never duplicated, ambiguous or missing records are skipped, and a failure rolls back the whole batch |
 | `apps/accounts/tests/test_user_migration.py` | 2 | Existing accounts survive the move to the custom user model |
 
 ### 4. Build, static file and accessibility tests
@@ -1092,7 +1093,7 @@ by tests rather than by memory.
 | File | Cases | What it proves |
 | --- | --- | --- |
 | `tests/test_tap_targets.py` | 19 | *RH-35.* Small links stay at least 24px tall, and the sign-in button's text passes contrast |
-| `tests/test_static_files.py` | 26 | *RH-34.* Every file a page asks for is in the repo (five Parking images are not yet, so they are marked as expected failures) |
+| `tests/test_static_files.py` | 26 | *RH-34.* Every file a page asks for is in the repo |
 | `tests/test_prepare_vercel_build.py` | 7 | The Deploy stage installs exactly what the Test stage ran |
 | `tests/test_evals.py` | 40 | The evaluation suite's scoring, with no API calls |
 
