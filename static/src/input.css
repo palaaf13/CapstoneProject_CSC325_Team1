@@ -222,6 +222,12 @@
            text-meta font-medium whitespace-nowrap;
   }
 
+  /* Small text links and tags: at least 24px tall, so they're easy to tap. */
+  .tap {
+    @apply inline-flex items-center;
+    min-height: 1.5rem;
+  }
+
   .badge-neutral { @apply bg-neutral-100 text-neutral-700; }
   .badge-accent  { @apply bg-accent-50 text-accent-700; }
   .badge-danger  { @apply bg-danger-50 text-danger-700; }
@@ -1269,6 +1275,12 @@
   animation-play-state: paused;
 }
 
+/* A paused ticker can leave its first links off the left edge. Put the list
+   back at the start for keyboard users, so the focused link is on screen. */
+.ticker:has(:focus-visible) .ticker-track {
+  animation: none;
+}
+
 .ticker-list {
   display: flex;
   align-items: center;
@@ -1281,7 +1293,8 @@
 
 .ticker-link {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  min-height: 1.5rem;
   gap: 0.45rem;
   border-radius: 0.25rem;
   color: inherit;

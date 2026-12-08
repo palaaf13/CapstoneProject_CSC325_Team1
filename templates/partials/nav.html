@@ -131,7 +131,7 @@ The moderator strip at the bottom shows only for MODERATOR and ADMIN
       <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-1 text-meta sm:px-6">
         <span class="text-neutral-500">Moderator tools</span>
         <span aria-hidden="true" class="text-neutral-400">&middot;</span>
-        <a href="{% url 'moderation:queue' %}" class="rounded-sm font-medium text-accent-700 hover:underline"
+        <a href="{% url 'moderation:queue' %}" class="tap rounded-sm font-medium text-accent-700 hover:underline"
            {% if request.resolver_match.view_name == 'moderation:queue' %}aria-current="page"{% endif %}>Moderation queue</a>
       </div>
     </nav>
