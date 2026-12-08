@@ -114,6 +114,7 @@ INSTALLED_APPS = [
     "apps.saved",
     "apps.assistant",
     "apps.moderation",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [
@@ -142,6 +143,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "config.context_processors.navigation",
                 "config.ticker.ticker",
+                "apps.notifications.context_processors.notification_count",
             ],
         },
     },
