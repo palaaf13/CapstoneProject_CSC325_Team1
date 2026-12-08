@@ -213,6 +213,22 @@ TIME_ZONE = "America/New_York"
 USE_I18N = True
 USE_TZ = True
 
+# -- Notes attachments (apps/community/attachments.py) ------------------------
+# Files are stored in MongoDB: the app is serverless and has no disk. Atlas's
+# free tier holds 512 MB in all, so the limits below are deliberately tight.
+# Vercel refuses any request over 4.5 MB, so one upload must stay under that.
+MB = 1024 * 1024
+NOTES_MAX_FILE_BYTES = env.int("NOTES_MAX_FILE_BYTES", default=4 * MB)
+NOTES_MAX_REQUEST_BYTES = env.int("NOTES_MAX_REQUEST_BYTES", default=4 * MB)
+NOTES_MAX_FILES_PER_POST = env.int("NOTES_MAX_FILES_PER_POST", default=5)
+NOTES_USER_QUOTA_BYTES = env.int("NOTES_USER_QUOTA_BYTES", default=25 * MB)
+NOTES_DAILY_UPLOAD_LIMIT = env.int("NOTES_DAILY_UPLOAD_LIMIT", default=15)
+# Keep uploads in memory (never a temp file), and refuse a request carrying
+# more files than one post could ever take.
+FILE_UPLOAD_MAX_MEMORY_SIZE = NOTES_MAX_REQUEST_BYTES + MB
+DATA_UPLOAD_MAX_NUMBER_FILES = NOTES_MAX_FILES_PER_POST
+FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler"]
+
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"

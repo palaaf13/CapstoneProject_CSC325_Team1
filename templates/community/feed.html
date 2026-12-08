@@ -4,7 +4,13 @@
 
 {% block content %}
   {% url 'community:post_create' as new_post_url %}
-  {% include "partials/page_header.html" with title="Feed" subtitle="Campus-wide discussion. Share notes, ask questions, or talk about anything that is not tied to one course." action_label="Write a post" action_url=new_post_url %}
+  {% if query.kind == "notes" %}
+    {% with notes_url=new_post_url|add:"?kind=notes" %}
+      {% include "partials/page_header.html" with title="Feed" subtitle="Campus-wide discussion. Share notes, ask questions, or talk about anything that is not tied to one course." action_label="Share notes" action_url=notes_url %}
+    {% endwith %}
+  {% else %}
+    {% include "partials/page_header.html" with title="Feed" subtitle="Campus-wide discussion. Share notes, ask questions, or talk about anything that is not tied to one course." action_label="Write a post" action_url=new_post_url %}
+  {% endif %}
 
   {% if not user.is_authenticated %}
     <p class="card card-pad mb-4 text-meta text-neutral-600">
