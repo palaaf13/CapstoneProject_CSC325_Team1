@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from apps.catalog import services as catalog
 from apps.catalog.models import Course, Professor
+from apps.notifications import services as notifications
 
 from .forms import FeedQuery
 from .models import Comment, Post, Vote, VoteTarget
@@ -137,10 +138,10 @@ def comment_authors(post: Post) -> dict[ObjectId, object]:
 
 
 def display_name(user) -> str:
-    """How a person is named in the feed until profiles add display_name."""
+    """How a person is named in the feed: their profile's display name, else username."""
     if user is None:
         return "A former student"
-    return user.get_full_name() or user.get_username()
+    return user.public_name
 
 
 # -- writing ---------------------------------------------------------------
@@ -203,6 +204,7 @@ def add_comment(user, post: Post, body: str) -> Comment:
     post.comments.append(comment)
     post.comment_count = len(post.live_comments)
     post.save(update_fields=["comments", "comment_count"])
+    notifications.notify_reply(post=post, comment=comment, replier_name=display_name(user))
     return comment
 
 

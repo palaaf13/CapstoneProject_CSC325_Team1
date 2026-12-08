@@ -19,14 +19,14 @@ events). The flag is posted along so HTMX swaps back the same style.
       <input type="hidden" name="next" value="{{ next }}">
       <input type="hidden" name="compact" value="1">
       <button type="submit" aria-pressed="{{ is_saved|yesno:'true,false' }}"
-              class="inline-flex items-center gap-1.5 rounded-sm text-meta font-medium text-accent-700 hover:underline">
+              class="tap gap-1.5 rounded-sm text-meta font-medium text-accent-700 hover:underline">
         {% include "partials/icons/bookmark.html" %}
         <span>{% if is_saved %}Saved{% else %}Save{% endif %}</span>
       </button>
     </form>
   {% else %}
     <a href="{% url 'login' %}?next={{ next|urlencode }}"
-       class="inline-flex items-center gap-1.5 rounded-sm text-meta font-medium text-accent-700 hover:underline">
+       class="tap gap-1.5 rounded-sm text-meta font-medium text-accent-700 hover:underline">
       {% include "partials/icons/bookmark.html" %}
       <span>Sign in to save</span>
     </a>

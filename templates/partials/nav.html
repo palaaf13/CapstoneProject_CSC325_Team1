@@ -1,7 +1,10 @@
 {% comment %}
 Top navigation. Tabs come from config.context_processors.navigation, which also
 decides which one is active. Below 768px the tabs move into #mobile-menu.
+The moderator strip at the bottom shows only for MODERATOR and ADMIN
+(apps/moderation's can_moderate filter); the queue's view enforces the same rule.
 {% endcomment %}
+{% load moderation_tags %}
 <header class="sticky top-0 z-40 border-b border-neutral-200 bg-white">
   <div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 sm:px-6">
 
@@ -47,6 +50,16 @@ decides which one is active. Below 768px the tabs move into #mobile-menu.
 
       {# Account #}
       {% if user.is_authenticated %}
+        <a href="{% url 'notifications:inbox' %}" class="btn-ghost relative shrink-0"
+           {% if request.resolver_match.view_name == 'notifications:inbox' %}aria-current="page"{% endif %}>
+          {% include "partials/icons/bell.html" %}
+          {% if notification_count %}
+            <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-600 px-1 text-meta font-bold leading-none text-white" aria-hidden="true">{% if notification_count > 9 %}9+{% else %}{{ notification_count }}{% endif %}</span>
+            <span class="sr-only">Notifications, {{ notification_count }} new</span>
+          {% else %}
+            <span class="sr-only">Notifications</span>
+          {% endif %}
+        </a>
         <a href="{% url 'profile' %}" class="btn-secondary hidden shrink-0 md:inline-flex">
           {% include "partials/icons/user.html" %}
           <span>Profile</span>
@@ -121,4 +134,16 @@ decides which one is active. Below 768px the tabs move into #mobile-menu.
       </div>
     </nav>
   </div>
+
+  {# Moderator strip — its own row, because the main row is full at 768px and 1280px #}
+  {% if user|can_moderate %}
+    <nav class="border-t border-neutral-200 bg-neutral-50" aria-label="Moderator tools">
+      <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-1 text-meta sm:px-6">
+        <span class="text-neutral-500">Moderator tools</span>
+        <span aria-hidden="true" class="text-neutral-400">&middot;</span>
+        <a href="{% url 'moderation:queue' %}" class="tap rounded-sm font-medium text-accent-700 hover:underline"
+           {% if request.resolver_match.view_name == 'moderation:queue' %}aria-current="page"{% endif %}>Moderation queue</a>
+      </div>
+    </nav>
+  {% endif %}
 </header>

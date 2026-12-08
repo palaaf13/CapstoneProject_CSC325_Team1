@@ -5,7 +5,7 @@
 
 {% block content %}
   <nav aria-label="Breadcrumb" class="mb-3 text-meta">
-    <a href="{% url 'campus:clubs' %}" class="rounded-sm text-neutral-500 hover:text-neutral-900 hover:underline">
+    <a href="{% url 'campus:clubs' %}" class="tap rounded-sm text-neutral-500 hover:text-neutral-900 hover:underline">
       &larr; All clubs
     </a>
   </nav>
@@ -26,7 +26,7 @@
             {% for category in club.categories %}
               <li>
                 <a href="{% url 'campus:clubs' %}?category={{ category|urlencode }}"
-                   class="badge-neutral hover:bg-neutral-200">{{ category }}</a>
+                   class="tap badge-neutral hover:bg-neutral-200">{{ category }}</a>
               </li>
             {% endfor %}
           </ul>
@@ -73,7 +73,7 @@
               <div class="flex gap-3 px-4 py-2.5">
                 <dt class="w-20 shrink-0 text-meta text-neutral-500">Email</dt>
                 <dd class="min-w-0 flex-1 break-words text-meta">
-                  <a href="mailto:{{ club.contact_email }}" class="rounded-sm text-accent-700 hover:underline">{{ club.contact_email }}</a>
+                  <a href="mailto:{{ club.contact_email }}" class="tap rounded-sm text-accent-700 hover:underline">{{ club.contact_email }}</a>
                 </dd>
               </div>
             {% endif %}
@@ -81,7 +81,7 @@
               <div class="flex gap-3 px-4 py-2.5">
                 <dt class="w-20 shrink-0 text-meta text-neutral-500">Phone</dt>
                 <dd class="min-w-0 flex-1 text-meta text-neutral-800">
-                  <a href="tel:{{ club.phone }}" class="rounded-sm hover:text-accent-700 hover:underline">{{ club.phone }}</a>
+                  <a href="tel:{{ club.phone }}" class="tap rounded-sm hover:text-accent-700 hover:underline">{{ club.phone }}</a>
                 </dd>
               </div>
             {% endif %}
@@ -96,7 +96,7 @@
                 <dt class="w-20 shrink-0 text-meta text-neutral-500">{{ link.label }}</dt>
                 <dd class="min-w-0 flex-1 break-words text-meta">
                   <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer nofollow"
-                     class="rounded-sm text-accent-700 hover:underline">
+                     class="tap rounded-sm text-accent-700 hover:underline">
                     {{ link.display }}<span class="sr-only"> (opens in a new tab)</span>
                   </a>
                 </dd>
@@ -118,7 +118,7 @@
       <section class="card card-pad" aria-labelledby="events-heading">
         <div class="flex items-baseline justify-between gap-3">
           <h2 id="events-heading" class="text-h3">Upcoming events</h2>
-          <a href="{% url 'campus:events' %}" class="shrink-0 rounded-sm text-meta text-accent-700 hover:underline">All clubs</a>
+          <a href="{% url 'campus:events' %}" class="tap shrink-0 rounded-sm text-meta text-accent-700 hover:underline">All clubs</a>
         </div>
 
         {% if events %}
