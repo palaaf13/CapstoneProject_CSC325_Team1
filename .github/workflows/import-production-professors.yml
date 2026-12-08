@@ -1,0 +1,70 @@
+name: Import Production Course Professors
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply_changes:
+        description: "Apply changes to production (leave false for dry run)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-professor-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Import professor associations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate production secrets
+        env:
+          MONGODB_URI: ${{ secrets.PROD_MONGODB_URI }}
+          MONGODB_NAME: ${{ secrets.PROD_MONGODB_NAME }}
+          CSV_CONTENT: ${{ secrets.PROFESSOR_IMPORT_CSV_GZIP_B64 }}
+        run: |
+          test -n "$MONGODB_URI" || (echo "Missing production MongoDB URI" && exit 1)
+          test -n "$MONGODB_NAME" || (echo "Missing production MongoDB name" && exit 1)
+          test -n "$CSV_CONTENT" || (echo "Missing professor CSV secret" && exit 1)
+
+      - name: Decode CSV
+        env:
+          CSV_CONTENT: ${{ secrets.PROFESSOR_IMPORT_CSV_GZIP_B64 }}
+        run: |
+          mkdir -p audit_reports
+          printf '%s' "$CSV_CONTENT" | base64 --decode | gzip -dc > audit_reports/proposed_course_professor_links.csv
+          test -s audit_reports/proposed_course_professor_links.csv
+
+      - name: Run production import
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.base
+          MONGODB_URI: ${{ secrets.PROD_MONGODB_URI }}
+          MONGODB_NAME: ${{ secrets.PROD_MONGODB_NAME }}
+        run: |
+          if [ "${{ inputs.apply_changes }}" = "true" ]; then
+            python manage.py import_course_professors --file audit_reports/proposed_course_professor_links.csv --apply
+          else
+            python manage.py import_course_professors --file audit_reports/proposed_course_professor_links.csv
+          fi
