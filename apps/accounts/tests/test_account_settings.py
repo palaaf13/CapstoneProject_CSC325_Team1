@@ -72,10 +72,12 @@ def test_overview_shows_only_the_students_own_live_posts(client):
     client.force_login(student)
 
     html = client.get(reverse("profile")).content.decode()
+    # Only the Recent posts section: the site-wide ticker lists everyone's posts.
+    recent = html.split('id="recent-posts-title"', 1)[1].split("</section>", 1)[0]
 
-    assert "Take CSC 325 with a friend" in html
-    assert "Removed one" not in html
-    assert "Someone else" not in html
+    assert "Take CSC 325 with a friend" in recent
+    assert "Removed one" not in recent
+    assert "Someone else" not in recent
 
 
 def test_overview_without_posts_shows_an_empty_state(client):
