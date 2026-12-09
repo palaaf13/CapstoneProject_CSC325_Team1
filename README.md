@@ -239,8 +239,9 @@ Rules the imports will not bend:
   `import_rmp` never overwrites one. About 40% of faculty have no RMP match and
   correctly show no rating.
 - **They never invent relationships.** A directory says who works here; a catalog
-  says a course exists. Neither says who teaches what, so courses are not linked
-  to professors. That needs real section/schedule data.
+  says a course exists. Neither says who teaches what, so courses are linked
+  to professors only from the college's class schedule (RH-21, below), and
+  anything ambiguous is reported instead of guessed.
 - **Clubs carry only what RamCentral shows the public.** No officers or members
   (RamCentral hides those behind a sign-in), and no meeting times (it does not
   publish any) — the club page says so and links to RamCentral instead of
@@ -523,11 +524,17 @@ built in sprint 1.
 
 The community feed itself (posts, comments, votes and tags, RH-25 and RH-26)
 came in through [#11](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/11).
+Sharing class notes and files (RH-23) came in through
+[#73](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/73): Notes
+posts carry checked file attachments (see [Notes attachments](#notes-attachments)),
+tested in `apps/community/tests/test_attachments.py` and `test_attachment_views.py`.
+The course–professor links from RH-21 are loaded into the live database by a
+manual workflow,
+[#75](https://github.com/palaaf13/CapstoneProject_CSC325_Team1/pull/75), which
+runs as a dry run unless "Apply changes" is ticked.
 
 Still on the board at the end of the project:
 
-- **RH-23, sharing class notes and files.** It needs a cloud storage account
-  for uploads, which the team has not set up.
 - **RH-33, Canvas and Blackboard.** It needs access the college does not give
   student projects, so it was dropped.
 
@@ -1022,7 +1029,7 @@ Four categories of automated test, plus the manual checks that cover what we do
 not yet automate. Everything runs with `pytest`, against a **real MongoDB** in a
 throwaway `test_` database — never a mock and never your development data.
 
-The suite has **975 cases**, and all of them pass. Files marked *RH-21*, *RH-22*, *RH-34* or *RH-35* came in with
+The suite has **1,030 cases**, and all of them pass. Files marked *RH-21*, *RH-22*, *RH-23*, *RH-34* or *RH-35* came in with
 those stories.
 
 ### 1. Unit tests — one function or model at a time
@@ -1038,6 +1045,7 @@ directly in the test.
 | `apps/ratings/tests/test_models.py` | 10 | Ratings as stored: score ranges and one rating per student |
 | `apps/community/tests/test_services.py` | 14 | Votes are recounted, never drifted; only authors edit; removal keeps the thread |
 | `apps/community/tests/test_forms.py` | 8 | Tags are cleaned and capped; bad feed filters fall back to the default |
+| `apps/community/tests/test_attachments.py` | 43 | *RH-23.* File checks: type from the bytes, images re-encoded, risky PDFs and Office files refused, names rebuilt |
 | `apps/campus/tests/test_models.py` | 32 | The values the club pages show, worked out from each club |
 | `apps/campus/tests/test_services.py` | 12 | The club directory's category filter, its counts, and where each club's data came from |
 | `apps/moderation/tests/test_services.py` | 17 | Who may report what, and that a student reports a thing only once |
@@ -1066,6 +1074,7 @@ database, and template rendering, using Django's test client.
 | `apps/community/tests/test_course_threads.py` | 10 | *RH-22.* Threads on a course page: starting one needs sign-in, only visible threads are listed, the feed filters to one course |
 | `apps/community/tests/test_professor_threads.py` | 9 | *RH-22.* The same for professor pages, and an unknown professor falls back to the whole feed |
 | `apps/community/tests/test_write_views.py` | 17 | *RH-34.* Editing and removing posts and comments, empty comments and bad votes |
+| `apps/community/tests/test_attachment_views.py` | 12 | *RH-23.* Attaching, downloading and removing Notes files through the real pages, with the download headers |
 | `apps/campus/tests/test_views.py` | 32 | The club directory and club pages |
 | `apps/campus/tests/test_events.py` | 16 | Posting a club event, the events page, and the Google Calendar link |
 | `apps/campus/tests/test_guides.py` | 12 | The Jobs, Parking and Facilities guides |
